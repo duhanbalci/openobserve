@@ -250,6 +250,24 @@ describe("SearchBar — pinned saved views", () => {
     store.state.zoConfig.timechart_enabled = timechartEnabled;
   });
 
+  // OButton is always `relative`, so an `absolute` class on it lost and the pin fell below the row.
+  it("positions the Syntax Guide pin through a wrapper inside the relative row", async () => {
+    wrapper = mountSearchBar();
+    wrapper.vm.utilitiesMenuOpen = true;
+    await flushPromises();
+
+    const pin = document.querySelector<HTMLElement>(
+      '[data-test="logs-search-bar-menu-pin-syntax-guide-btn"]',
+    )!;
+    expect(pin.classList.contains("absolute")).toBe(false);
+    const anchor = pin.parentElement!;
+    expect(anchor.classList).toContain("absolute");
+    expect(anchor.classList).toContain("end-3");
+    const row = anchor.parentElement!;
+    expect(row.classList).toContain("relative");
+    expect(row.querySelector('[data-test="logs-search-bar-syntax-guide-btn"]')).not.toBeNull();
+  });
+
   it("moves the group into the More menu when the toolbar has no room", async () => {
     wrapper = mountSearchBar();
     await flushPromises();

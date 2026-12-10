@@ -14,7 +14,10 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
+import { h } from "vue";
+import ODropdown from "@/lib/overlay/Dropdown/ODropdown.vue";
+import ODropdownItem from "@/lib/overlay/Dropdown/ODropdownItem.vue";
 import { createI18n } from "vue-i18n";
 import SyntaxGuide from "./SyntaxGuide.vue";
 import store from "@/test/unit/helpers/store";
@@ -392,10 +395,39 @@ describe("SyntaxGuide.vue", () => {
   });
 
   // Test 42: non-toolbar variants keep their own height
-  it("should not apply the toolbar height to the default or menu-item variants", () => {
+  it("should not apply the toolbar height to the default variant", () => {
     wrapper = createWrapper();
     expect(wrapper.findComponent({ name: "OButton" }).props("size")).not.toBe("sm-toolbar");
-    wrapper = createWrapper({ menuItem: true });
-    expect(wrapper.findComponent({ name: "OButton" }).props("size")).not.toBe("sm-toolbar");
+  });
+
+  it("renders as a full-width menu row that arrow keys reach and that opens the guide", async () => {
+    wrapper = mount(ODropdown, {
+      attachTo: document.body,
+      props: { open: true },
+      global: { plugins: [i18n, store] },
+      slots: {
+        trigger: () => h("button", "More"),
+        default: () => [
+          h(ODropdownItem, { "data-test": "before" }, () => "Quick Mode"),
+          h(SyntaxGuide, { menuItem: true, "data-test": "guide-row" }),
+        ],
+      },
+    });
+    await flushPromises();
+    const row = () => document.querySelector<HTMLElement>('[data-test="guide-row"]')!;
+    expect(row().getAttribute("role")).toBe("menuitem");
+    expect(row().classList.contains("w-full")).toBe(true);
+    const before = document.querySelector<HTMLElement>('[data-test="before"]')!;
+    before.focus();
+    before.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }),
+    );
+    await vi.waitFor(() => expect(document.activeElement).toBe(row()));
+    row().dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+    );
+    await vi.waitFor(() => expect(document.body.textContent).toContain("match_all('error')"));
+    wrapper.unmount();
+    wrapper = undefined;
   });
 });

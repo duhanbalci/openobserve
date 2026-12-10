@@ -15,29 +15,35 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
 <template>
-  <ODropdown side="bottom" align="start">
+  <!-- Inside a menu it is a submenu row, so it highlights full width and arrow keys reach it. -->
+  <component
+    :is="menuItem ? 'ODropdownSub' : 'ODropdown'"
+    v-bind="
+      menuItem
+        ? { textValue: t('search.syntaxGuideLabel'), 'data-cy': 'syntax-guide-button' }
+        : { side: 'bottom', align: 'start' }
+    "
+  >
+    <template v-if="menuItem" #icon-left>
+      <span
+        class="rounded-default bg-section-header-bg text-text-secondary inline-flex h-7 w-7 shrink-0 items-center justify-center"
+      >
+        <OIcon name="help" size="sm" />
+      </span>
+    </template>
+    <template v-if="menuItem" #icon-right>
+      <span class="ms-auto flex items-center gap-1">
+        <OIcon name="chevron-right" size="sm" />
+        <!-- Room for the pin button the caller places over the row end. -->
+        <span class="w-8 shrink-0" aria-hidden="true" />
+      </span>
+    </template>
     <template #trigger>
-      <div>
-        <!-- Menu-item style: full-width, left-aligned, badge icon — used when placed inside a dropdown -->
-        <OButton
-          v-if="menuItem"
-          data-cy="syntax-guide-button"
-          variant="ghost"
-          size="sm"
-          class="rounded-default! h-auto! w-full! justify-start! gap-2! px-3! py-1.5! font-normal!"
-        >
-          <template #icon-left>
-            <span
-              class="rounded-default bg-section-header-bg text-text-secondary inline-flex h-7 w-7 shrink-0 items-center justify-center"
-            >
-              <OIcon name="help" size="sm" />
-            </span>
-          </template>
-          {{ t("search.syntaxGuideLabel") }}
-        </OButton>
+      <template v-if="menuItem">{{ t("search.syntaxGuideLabel") }}</template>
+      <div v-else>
         <!-- Toolbar style: outline button matching sibling toolbar buttons (e.g. Reset) -->
         <OButton
-          v-else-if="toolbar"
+          v-if="toolbar"
           data-cy="syntax-guide-button"
           variant="outline"
           :size="label ? 'sm-toolbar' : 'icon-toolbar'"
@@ -235,7 +241,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
         </div>
       </div>
     </div>
-  </ODropdown>
+  </component>
 </template>
 
 <script lang="ts">
@@ -246,6 +252,7 @@ import OButton from "@/lib/core/Button/OButton.vue";
 import OTooltip from "@/lib/overlay/Tooltip/OTooltip.vue";
 import OIcon from "@/lib/core/Icon/OIcon.vue";
 import ODropdown from "@/lib/overlay/Dropdown/ODropdown.vue";
+import ODropdownSub from "@/lib/overlay/Dropdown/ODropdownSub.vue";
 export default defineComponent({
   name: "ComponentSearchSyntaxGuide",
   props: {
@@ -270,7 +277,7 @@ export default defineComponent({
       default: false,
     },
   },
-  components: { OButton, OTooltip, OIcon, ODropdown },
+  components: { OButton, OTooltip, OIcon, ODropdown, ODropdownSub },
   setup() {
     const { t } = useI18nTyped();
     const store = useStore();

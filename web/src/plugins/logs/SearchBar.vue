@@ -535,26 +535,28 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
           </SavedViewsSubmenu>
 
           <!-- SYNTAX GUIDE -->
-          <div class="flex w-full items-center pe-2">
+          <!-- The pin sits beside the row's <button>, not inside it. -->
+          <div class="relative">
             <SyntaxGuide
               :sqlmode="searchObj.meta.sqlMode"
               :menuItem="true"
               ref="syntaxGuideRef"
-              class="min-w-0"
               data-test="logs-search-bar-syntax-guide-btn"
             />
-            <OButton
-              data-test="logs-search-bar-menu-pin-syntax-guide-btn"
-              variant="ghost-neutral"
-              size="icon-sm"
-              class="ms-auto"
-              :title="
-                isPinned('syntaxGuide') ? t('search.unpinFromToolbar') : t('search.pinToToolbar')
-              "
-              @click.stop="togglePin('syntaxGuide')"
-            >
-              <OIcon :name="isPinned('syntaxGuide') ? 'keep' : 'keep-outline'" size="sm" />
-            </OButton>
+            <!-- OButton is always `relative`, so a wrapper carries the absolute position. -->
+            <span class="absolute end-3 top-1/2 flex -translate-y-1/2 items-center">
+              <OButton
+                data-test="logs-search-bar-menu-pin-syntax-guide-btn"
+                variant="ghost-neutral"
+                size="icon-sm"
+                :title="
+                  isPinned('syntaxGuide') ? t('search.unpinFromToolbar') : t('search.pinToToolbar')
+                "
+                @click.stop="togglePin('syntaxGuide')"
+              >
+                <OIcon :name="isPinned('syntaxGuide') ? 'keep' : 'keep-outline'" size="sm" />
+              </OButton>
+            </span>
           </div>
         </ODropdown>
       </div>
