@@ -26,6 +26,8 @@ const internalOpen = ref(props.open ?? false);
 const trigger = ref<{ $el: HTMLElement } | null>(null);
 const content = ref<{ $el: HTMLElement } | null>(null);
 let safeApex: { x: number; y: number } | null = null;
+let safeStalls = 0;
+const MAX_SAFE_STALLS = 3;
 const drawerDepth = inject<number>("o2DrawerDepth", 0);
 const dialogDepth = inject<number>("o2DialogDepth", 0);
 const contentZIndex = computed(() => 6000 + Math.max(drawerDepth, dialogDepth) * 1000);
@@ -38,6 +40,7 @@ watch(
     if (open && parentRegistry && !closeRegistration) closeRegistration = parentRegistry.open();
     if (!open) closeNestedOverlay();
     safeApex = null;
+    safeStalls = 0;
     if (typeof document === "undefined") return;
     if (open) document.addEventListener("pointermove", onSafeAreaPointerMove, true);
     else document.removeEventListener("pointermove", onSafeAreaPointerMove, true);
@@ -84,8 +87,10 @@ function onTriggerPointerMove(event: PointerEvent) {
 }
 
 function onTriggerPointerLeave(event: PointerEvent) {
-  if (internalOpen.value && event.pointerType === "mouse")
+  if (internalOpen.value && event.pointerType === "mouse") {
     safeApex = { x: event.clientX, y: event.clientY };
+    safeStalls = 0;
+  }
 }
 
 // Reka's own safe area expires after 300 ms, so a slow diagonal over a sibling item (a flipped submenu in a narrow panel) closed it.
@@ -95,12 +100,18 @@ function onSafeAreaPointerMove(event: PointerEvent) {
   if (!safeApex || event.pointerType !== "mouse" || !panel?.getBoundingClientRect) return;
   if (target && (panel.contains(target) || trigger.value?.$el.contains(target))) return;
   const point = { x: event.clientX, y: event.clientY };
-  if (!movingIntoSubmenu(safeApex, point, panel.getBoundingClientRect())) {
+  const box = panel.getBoundingClientRect();
+  const toRight = box.left >= safeApex.x;
+  const advancing = toRight ? point.x > safeApex.x : point.x < safeApex.x;
+  // A real mouse reports a few straight-down or 1px-back steps mid-diagonal; allow them against a 5px-bled apex that stays put.
+  const from = advancing ? safeApex : { x: safeApex.x + (toRight ? -5 : 5), y: safeApex.y };
+  safeStalls = advancing ? 0 : safeStalls + 1;
+  if (safeStalls > MAX_SAFE_STALLS || !movingIntoSubmenu(from, point, box)) {
     safeApex = null;
     return;
   }
   event.preventDefault();
-  safeApex = point;
+  if (advancing) safeApex = point;
 }
 
 function onKeydown(event: KeyboardEvent) {

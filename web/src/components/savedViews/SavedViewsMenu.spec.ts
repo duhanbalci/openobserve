@@ -19,6 +19,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import i18n from "@/locales";
 import { raw } from "@/types/i18n";
 import ODropdown from "@/lib/overlay/Dropdown/ODropdown.vue";
+import ODropdownItem from "@/lib/overlay/Dropdown/ODropdownItem.vue";
 import SavedViewsMenu from "./SavedViewsMenu.vue";
 import SavedViewsSubmenu from "./SavedViewsSubmenu.vue";
 
@@ -395,6 +396,51 @@ describe("SavedViewsSubmenu", () => {
     }
     document.removeEventListener("keydown", listener);
     expect(seen).toEqual(["Escape"]);
+  });
+
+  it("stays open while a real mouse crosses the pin and a sibling row on its way to the flyout", async () => {
+    wrapper = mount(ODropdown, {
+      attachTo: document.body,
+      props: { open: true },
+      global: { plugins: [i18n] },
+      slots: {
+        trigger: () => h("button", "Menu"),
+        default: () => [
+          h(
+            SavedViewsSubmenu,
+            { views, favoriteIds: [], dataTestPrefix: "sv", triggerTestId: "sv-trigger" },
+            { actions: () => h("button", { "data-test": "sv-pin" }, "pin") },
+          ),
+          h(ODropdownItem, { "data-test": "sv-next" }, () => "Syntax Guide"),
+        ],
+      },
+    });
+    await flushPromises();
+    const pointer = (target: Element, type: string, x: number, y: number) => {
+      const event = new MouseEvent(type, {
+        bubbles: type === "pointermove",
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+      });
+      Object.defineProperty(event, "pointerType", { value: "mouse" });
+      target.dispatchEvent(event);
+    };
+    pointer(el("sv-trigger")!, "pointermove", 100, 20);
+    await vi.waitFor(() => expect(el("sv-content")).not.toBeNull());
+    vi.spyOn(
+      el("sv-content")!.closest<HTMLElement>("[role=menu]")!,
+      "getBoundingClientRect",
+    ).mockReturnValue(DOMRect.fromRect({ x: 240, y: 10, width: 320, height: 400 }));
+    pointer(el("sv-trigger")!, "pointerleave", 196, 26);
+    // Past Reka's own 300 ms grace; a real mouse then steps straight down and 1px back.
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    pointer(el("sv-pin")!, "pointermove", 196, 29);
+    pointer(el("sv-pin")!, "pointermove", 195, 31);
+    pointer(el("sv-next")!, "pointermove", 199, 40);
+    await flushPromises();
+    expect(el("sv-content")).not.toBeNull();
+    expect(el("sv-trigger")!.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("swaps the arrow keys between the trigger and the pin under rtl", async () => {

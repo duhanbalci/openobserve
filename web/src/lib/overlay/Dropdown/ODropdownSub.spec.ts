@@ -177,4 +177,188 @@ describe("ODropdownSub", () => {
     expect(pointer(item("delete")!, "pointermove", 720, 425).defaultPrevented).toBe(false);
     await vi.waitFor(() => expect(item("full")).toBeNull());
   });
+
+  it("keeps the submenu open when a real mouse steps straight down or 1px back mid-diagonal", async () => {
+    wrapper = mount(ODropdown, {
+      attachTo: document.body,
+      props: { open: true },
+      slots: {
+        trigger: () => h("button", "Menu"),
+        default: () => [
+          h(
+            ODropdownSub,
+            { "data-test": "sub", textValue: raw("Saved Views") },
+            {
+              trigger: () => "Saved Views",
+              default: () => h(ODropdownItem, { "data-test": "view" }, () => "View"),
+            },
+          ),
+          h(ODropdownItem, { "data-test": "next" }, () => "Next"),
+        ],
+      },
+    });
+    await flushPromises();
+    const item = (id: string) => document.querySelector<HTMLElement>(`[data-test="${id}"]`);
+    const pointer = (target: Element, type: string, x = 0, y = 0) => {
+      const event = new MouseEvent(type, {
+        bubbles: type === "pointermove",
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+      });
+      Object.defineProperty(event, "pointerType", { value: "mouse" });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const sub = item("sub")!;
+    pointer(sub, "pointermove", 100, 20);
+    await vi.waitFor(() => expect(item("view")).not.toBeNull());
+    const panel = item("view")!.closest<HTMLElement>("[role=menu]")!;
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 240, y: 10, width: 320, height: 400 }),
+    );
+    pointer(sub, "pointerleave", 180, 40);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect(pointer(item("next")!, "pointermove", 180, 43).defaultPrevented).toBe(true);
+    expect(pointer(item("next")!, "pointermove", 179, 45).defaultPrevented).toBe(true);
+    expect(pointer(item("next")!, "pointermove", 185, 52).defaultPrevented).toBe(true);
+    await flushPromises();
+    expect(item("view")).not.toBeNull();
+    expect(pointer(item("next")!, "pointermove", 150, 60).defaultPrevented).toBe(false);
+    await vi.waitFor(() => expect(item("view")).toBeNull());
+  });
+  it.each([
+    { side: "right", box: { x: 240, y: 10, width: 320, height: 400 }, step: -3 },
+    { side: "left", box: { x: 0, y: 10, width: 100, height: 400 }, step: 3 },
+  ])(
+    "releases the safe area when the mouse creeps back slowly ($side submenu)",
+    async ({ box, step }) => {
+      wrapper = mount(ODropdown, {
+        attachTo: document.body,
+        props: { open: true },
+        slots: {
+          trigger: () => h("button", "Menu"),
+          default: () => [
+            h(
+              ODropdownSub,
+              { "data-test": "sub", textValue: raw("Saved Views") },
+              {
+                trigger: () => "Saved Views",
+                default: () => h(ODropdownItem, { "data-test": "view" }, () => "View"),
+              },
+            ),
+            h(ODropdownItem, { "data-test": "next" }, () => "Next"),
+          ],
+        },
+      });
+      await flushPromises();
+      const item = (id: string) => document.querySelector<HTMLElement>(`[data-test="${id}"]`);
+      const pointer = (target: Element, type: string, x = 0, y = 0) => {
+        const event = new MouseEvent(type, {
+          bubbles: type === "pointermove",
+          cancelable: true,
+          clientX: x,
+          clientY: y,
+        });
+        Object.defineProperty(event, "pointerType", { value: "mouse" });
+        target.dispatchEvent(event);
+        return event;
+      };
+      const sub = item("sub")!;
+      pointer(sub, "pointermove", 180, 40);
+      await vi.waitFor(() => expect(item("view")).not.toBeNull());
+      const panel = item("view")!.closest<HTMLElement>("[role=menu]")!;
+      vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect(box));
+      pointer(sub, "pointerleave", 180, 40);
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      const prevented = Array.from(
+        { length: 10 },
+        (_, i) => pointer(item("next")!, "pointermove", 180 + step * (i + 1), 40).defaultPrevented,
+      );
+      expect(prevented.indexOf(false)).toBeGreaterThan(-1);
+      expect(prevented.indexOf(false)).toBeLessThan(5);
+      await vi.waitFor(() => expect(item("view")).toBeNull());
+    },
+  );
+
+  async function leaveTowardPanel(box: { x: number; y: number; width: number; height: number }) {
+    wrapper = mount(ODropdown, {
+      attachTo: document.body,
+      props: { open: true },
+      slots: {
+        trigger: () => h("button", "Menu"),
+        default: () => [
+          h(
+            ODropdownSub,
+            { "data-test": "sub", textValue: raw("Saved Views") },
+            {
+              trigger: () => "Saved Views",
+              default: () => h(ODropdownItem, { "data-test": "view" }, () => "View"),
+            },
+          ),
+          h(ODropdownItem, { "data-test": "next" }, () => "Next"),
+        ],
+      },
+    });
+    await flushPromises();
+    const item = (id: string) => document.querySelector<HTMLElement>(`[data-test="${id}"]`);
+    const move = (x: number, y: number) => {
+      const event = new MouseEvent("pointermove", {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+      });
+      Object.defineProperty(event, "pointerType", { value: "mouse" });
+      item("next")!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const leave = new MouseEvent("pointerleave", { clientX: 150, clientY: 130 });
+    Object.defineProperty(leave, "pointerType", { value: "mouse" });
+    const sub = item("sub")!;
+    const enter = new MouseEvent("pointermove", { bubbles: true, clientX: 150, clientY: 130 });
+    Object.defineProperty(enter, "pointerType", { value: "mouse" });
+    sub.dispatchEvent(enter);
+    await vi.waitFor(() => expect(item("view")).not.toBeNull());
+    const panel = item("view")!.closest<HTMLElement>("[role=menu]")!;
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect(box));
+    sub.dispatchEvent(leave);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    return { item, move };
+  }
+
+  it.each([
+    { side: "right", box: { x: 300, y: 100, width: 200, height: 300 } },
+    { side: "left", box: { x: 0, y: 100, width: 100, height: 300 } },
+  ])(
+    "releases the safe area when the mouse moves straight down ($side submenu)",
+    async ({ box }) => {
+      const { item, move } = await leaveTowardPanel(box);
+      const prevented = Array.from({ length: 50 }, (_, i) => move(150, 130 + 2 * (i + 1)));
+      expect(prevented.indexOf(false)).toBeGreaterThan(-1);
+      expect(prevented.indexOf(false)).toBeLessThan(5);
+      await vi.waitFor(() => expect(item("view")).toBeNull());
+    },
+  );
+
+  it("keeps the submenu open on a diagonal with a few jitter steps until it reaches the panel", async () => {
+    const { item, move } = await leaveTowardPanel({ x: 300, y: 100, width: 200, height: 300 });
+    const path = [
+      [160, 135],
+      [160, 137],
+      [159, 139],
+      [175, 145],
+      [190, 152],
+      [190, 154],
+      [210, 160],
+      [240, 170],
+      [239, 172],
+      [239, 174],
+      [270, 180],
+      [295, 188],
+    ];
+    expect(path.map(([x, y]) => move(x, y))).toEqual(path.map(() => true));
+    await flushPromises();
+    expect(item("view")).not.toBeNull();
+  });
 });
