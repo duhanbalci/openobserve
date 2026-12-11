@@ -19,6 +19,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 
 [[package]]
+name = "addons"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "config",
+ "db",
+ "infra",
+ "log",
+ "sea-orm",
+ "search_service",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "addr2line"
 version = "0.25.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7863,6 +7880,7 @@ checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 name = "openobserve"
 version = "0.93.0"
 dependencies = [
+ "addons",
  "ahash 0.8.12",
  "anyhow",
  "argon2",
@@ -8087,6 +8105,7 @@ dependencies = [
 name = "openobserve-api-http"
 version = "0.1.0"
 dependencies = [
+ "addons",
  "anyhow",
  "audit",
  "axum",

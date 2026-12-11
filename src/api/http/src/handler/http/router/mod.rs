@@ -2013,6 +2013,8 @@ fn service_route_table() -> Router {
     router = router.merge(service_streams_routes());
     router = router.merge(ai_factory_settings_routes());
     router = router.merge(telemetry_advisor_routes());
+    // Fork (2026-12-11): routes of the addons crate, which is not part of upstream.
+    router = router.merge(addons::routes());
     // Full UI configuration — authenticated counterpart of the unauthenticated
     // `/config` bootstrap in config_routes()
     router = router.route("/{org_id}/config", get(status::zo_config));

@@ -283,6 +283,12 @@ async fn run() -> Result<(), anyhow::Error> {
                 panic!("job init failed: {e}");
             }
 
+            // Fork (2026-12-11): the addons crate, which is not part of upstream.
+            if let Err(e) = addons::init().await {
+                job_init_tx.send(false).ok();
+                panic!("addons init failed: {e}");
+            }
+
             // Register job runtime for metrics collection
             if let Ok(handle) = tokio::runtime::Handle::try_current() {
                 openobserve_node::runtime_metrics::register_runtime("job".to_string(), handle);
