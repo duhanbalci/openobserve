@@ -32,6 +32,7 @@ const issuesService = {
     http().get<IssueList>(`/api/${org}/addons/issues`, {
       params: { status: status ?? undefined, limit },
     }),
+  get: (org: string, id: string) => http().get<Issue>(`/api/${org}/addons/issues/${id}`),
   setStatus: (org: string, id: string, status: IssueStatus) =>
     http().patch<Issue>(`/api/${org}/addons/issues/${id}`, { status }),
 };

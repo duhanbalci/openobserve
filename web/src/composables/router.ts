@@ -41,6 +41,11 @@ const useOSRoutes = () => {
       name: "addonIssues",
       component: () => import("@/addons/issues/IssuesPage.vue"),
     },
+    {
+      path: "issues/:id",
+      name: "addonIssue",
+      component: () => import("@/addons/issues/IssuePage.vue"),
+    },
   ];
 
   return { parentRoutes, homeChildRoutes };

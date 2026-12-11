@@ -54,7 +54,7 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
       pagination="client"
       table-id="addon-issues"
       data-test="addon-issues-table"
-      @row-click="(row: Issue) => (opened = row)"
+      @row-click="open"
     >
       <template #cell-title="{ row }">
         <div class="flex min-w-0 flex-col py-1">
@@ -123,13 +123,12 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
         </div>
       </template>
     </OTable>
-
-    <IssueDrawer :issue="opened" @close="opened = null" @set-status="setStatus" />
   </OPageLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 import { useStore } from "vuex";
 
 import OTag from "@/lib/core/Badge/OTag.vue";
@@ -144,7 +143,6 @@ import OTab from "@/lib/navigation/Tabs/OTab.vue";
 import OTabs from "@/lib/navigation/Tabs/OTabs.vue";
 import { raw } from "@/types/i18n";
 
-import IssueDrawer from "./IssueDrawer.vue";
 import issuesService, { type Issue, type IssueStatus } from "./issuesService";
 import { STATUS_LABELS, STATUS_VARIANTS } from "./issueStatus";
 
@@ -165,6 +163,7 @@ const EMPTY_TITLES: Record<Tab, string> = {
 };
 
 const store = useStore();
+const router = useRouter();
 const org = computed<string>(() => store.state.selectedOrganization?.identifier ?? "");
 
 const tab = ref<Tab>("unresolved");
@@ -172,7 +171,6 @@ const issues = ref<Issue[]>([]);
 const loading = ref(false);
 const failed = ref(false);
 const saving = ref<string | null>(null);
-const opened = ref<Issue | null>(null);
 // A slow answer for a tab the user has already left must not replace the current list.
 let request = 0;
 
@@ -199,8 +197,7 @@ const load = async () => {
 const setStatus = async (issue: Issue, status: IssueStatus) => {
   saving.value = issue.id;
   try {
-    const { data } = await issuesService.setStatus(org.value, issue.id, status);
-    if (opened.value?.id === issue.id) opened.value = data;
+    await issuesService.setStatus(org.value, issue.id, status);
     await load();
   } catch {
     toast({ variant: "error", message: raw("The issue could not be updated") });
@@ -208,6 +205,13 @@ const setStatus = async (issue: Issue, status: IssueStatus) => {
     saving.value = null;
   }
 };
+
+const open = (issue: Issue) =>
+  router.push({
+    name: "addonIssue",
+    params: { id: issue.id },
+    query: { org_identifier: org.value },
+  });
 
 onMounted(load);
 watch([tab, org], load);
