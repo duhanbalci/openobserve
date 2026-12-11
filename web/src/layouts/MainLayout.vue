@@ -651,6 +651,13 @@ export default defineComponent({
         link: "/slos",
         name: "sloList",
       },
+      // Fork (2026-12-11): the addons Issues page, which is not part of upstream.
+      {
+        title: raw("Issues"),
+        icon: "bug-report",
+        link: "/issues",
+        name: "addonIssues",
+      },
       {
         title: t("menu.ingestion"),
         icon: "data-plus-line",

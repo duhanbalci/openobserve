@@ -35,6 +35,12 @@ const useOSRoutes = () => {
     ...useIngestionRoutes(),
     useAIObservabilityShellRoute(),
     ...useAIObservabilityExtraRoutes(),
+    // Fork (2026-12-11): pages of the addons crate, which is not part of upstream.
+    {
+      path: "issues",
+      name: "addonIssues",
+      component: () => import("@/addons/issues/IssuesPage.vue"),
+    },
   ];
 
   return { parentRoutes, homeChildRoutes };
