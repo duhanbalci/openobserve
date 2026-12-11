@@ -54,6 +54,7 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
       pagination="client"
       table-id="addon-issues"
       data-test="addon-issues-table"
+      @row-click="(row: Issue) => (opened = row)"
     >
       <template #cell-title="{ row }">
         <div class="flex min-w-0 flex-col py-1">
@@ -122,6 +123,8 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
         </div>
       </template>
     </OTable>
+
+    <IssueDrawer :issue="opened" @close="opened = null" @set-status="setStatus" />
   </OPageLayout>
 </template>
 
@@ -130,7 +133,6 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useStore } from "vuex";
 
 import OTag from "@/lib/core/Badge/OTag.vue";
-import type { BadgeVariant } from "@/lib/core/Badge/OBadge.types";
 import OButton from "@/lib/core/Button/OButton.vue";
 import OEmptyState from "@/lib/core/EmptyState/OEmptyState.vue";
 import OPageLayout from "@/lib/core/PageLayout/OPageLayout.vue";
@@ -142,7 +144,9 @@ import OTab from "@/lib/navigation/Tabs/OTab.vue";
 import OTabs from "@/lib/navigation/Tabs/OTabs.vue";
 import { raw } from "@/types/i18n";
 
+import IssueDrawer from "./IssueDrawer.vue";
 import issuesService, { type Issue, type IssueStatus } from "./issuesService";
+import { STATUS_LABELS, STATUS_VARIANTS } from "./issueStatus";
 
 type Tab = IssueStatus | "all";
 
@@ -159,16 +163,6 @@ const EMPTY_TITLES: Record<Tab, string> = {
   ignored: "No ignored issues",
   all: "No issues yet",
 };
-const STATUS_LABELS: Record<IssueStatus, string> = {
-  unresolved: "Unresolved",
-  resolved: "Resolved",
-  ignored: "Ignored",
-};
-const STATUS_VARIANTS: Record<IssueStatus, BadgeVariant> = {
-  unresolved: "warning-soft",
-  resolved: "success-soft",
-  ignored: "default-soft",
-};
 
 const store = useStore();
 const org = computed<string>(() => store.state.selectedOrganization?.identifier ?? "");
@@ -178,6 +172,7 @@ const issues = ref<Issue[]>([]);
 const loading = ref(false);
 const failed = ref(false);
 const saving = ref<string | null>(null);
+const opened = ref<Issue | null>(null);
 // A slow answer for a tab the user has already left must not replace the current list.
 let request = 0;
 
@@ -204,7 +199,8 @@ const load = async () => {
 const setStatus = async (issue: Issue, status: IssueStatus) => {
   saving.value = issue.id;
   try {
-    await issuesService.setStatus(org.value, issue.id, status);
+    const { data } = await issuesService.setStatus(org.value, issue.id, status);
+    if (opened.value?.id === issue.id) opened.value = data;
     await load();
   } catch {
     toast({ variant: "error", message: raw("The issue could not be updated") });
