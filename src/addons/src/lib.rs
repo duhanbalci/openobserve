@@ -31,3 +31,15 @@ pub async fn init() -> anyhow::Result<()> {
 pub fn routes() -> axum::Router {
     issues::http::routes()
 }
+
+/// Adds the addon routes to the OpenAPI document the MCP server builds its tools from.
+pub fn extend_openapi(api: &mut utoipa::openapi::OpenApi) {
+    use utoipa::OpenApi;
+
+    let addon = issues::http::IssuesApi::openapi();
+    api.paths.merge(addon.paths);
+    if let Some(extra) = addon.components {
+        let components = api.components.get_or_insert_with(Default::default);
+        components.schemas.extend(extra.schemas);
+    }
+}

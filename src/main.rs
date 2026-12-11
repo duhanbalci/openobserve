@@ -239,7 +239,9 @@ async fn run() -> Result<(), anyhow::Error> {
 
             // The MCP registry retains tool schemas for the process lifetime.
             if get_config().common.mcp_enabled {
-                let api = openapi::ApiDoc::openapi();
+                let mut api = openapi::ApiDoc::openapi();
+                // Fork (2026-12-11): MCP tools of the addons crate, which is not part of upstream.
+                addons::extend_openapi(&mut api);
                 if let Err(e) = openobserve_mcp::tools::init_mcp_tools(&api) {
                     log::error!("Failed to initialize MCP tools: {e}");
                 } else {

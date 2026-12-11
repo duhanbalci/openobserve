@@ -16,9 +16,11 @@
 //! What an issue is and how it changes. No I/O here.
 
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
+#[schema(as = IssueStatus)]
 pub enum Status {
     Unresolved,
     Resolved,
@@ -45,7 +47,7 @@ impl Status {
 }
 
 /// Timestamps are Unix microseconds, as in the streams.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, ToSchema)]
 pub struct Issue {
     pub id: String,
     pub org_id: String,

@@ -26,11 +26,12 @@ use axum::{
     routing::get,
 };
 use config::utils::time::now_micros;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
+use utoipa::{IntoParams, OpenApi, ToSchema};
 
 use super::{
-    model::{self, Status},
+    model::{self, Issue, Status},
     store::{self, ListFilter},
 };
 
@@ -43,14 +44,52 @@ pub fn routes() -> Router {
         .route("/{org_id}/addons/issues/{id}", get(read).patch(update))
 }
 
-#[derive(Debug, Default, Deserialize)]
+/// The OpenAPI description of the routes. The MCP server builds its tools from it.
+#[derive(OpenApi)]
+#[openapi(
+    paths(list, read, update),
+    components(schemas(Issue, Status, IssueList, UpdateBody))
+)]
+pub struct IssuesApi;
+
+#[derive(Debug, Default, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 struct ListQuery {
+    /// `unresolved`, `resolved` or `ignored`. Every status when left out.
     status: Option<String>,
+    /// Only issues of this log stream.
     stream: Option<String>,
+    /// Page size, 1 to 500. 50 when left out.
     limit: Option<u64>,
     offset: Option<u64>,
 }
 
+#[derive(Debug, Serialize, ToSchema)]
+struct IssueList {
+    list: Vec<Issue>,
+    /// Issues the filter matches, over every page.
+    total: u64,
+}
+
+#[utoipa::path(
+    get,
+    path = "/{org_id}/addons/issues",
+    context_path = "/api",
+    tag = "Issues",
+    operation_id = "ListIssues",
+    summary = "List error issues",
+    description = "Lists error issues, most recently seen first. An issue is every error log \
+                   of one log stream that carries the same `error_fingerprint`.",
+    security(("Authorization" = [])),
+    params(("org_id" = String, Path, description = "Organization name"), ListQuery),
+    responses(
+        (status = 200, description = "Success", body = IssueList),
+        (status = 400, description = "Unknown status"),
+    ),
+    extensions(
+        ("x-o2-mcp" = json!({"enabled": true, "readOnlyHint": true, "category": "issues", "description": "List error issues (errors grouped by error_fingerprint) with status, event count, first and last seen. To read an issue's events and stack traces, search its stream_name for error_fingerprint = the issue's fingerprint."}))
+    )
+)]
 async fn list(Path(org_id): Path<String>, Query(query): Query<ListQuery>) -> Response {
     let status = match query.status.as_deref() {
         None | Some("") => None,
@@ -70,11 +109,31 @@ async fn list(Path(org_id): Path<String>, Query(query): Query<ListQuery>) -> Res
         offset: query.offset.unwrap_or(0),
     };
     match store::list(filter).await {
-        Ok((list, total)) => Json(json!({ "list": list, "total": total })).into_response(),
+        Ok((list, total)) => Json(IssueList { list, total }).into_response(),
         Err(e) => failed(e),
     }
 }
 
+#[utoipa::path(
+    get,
+    path = "/{org_id}/addons/issues/{id}",
+    context_path = "/api",
+    tag = "Issues",
+    operation_id = "GetIssue",
+    summary = "Get an error issue",
+    security(("Authorization" = [])),
+    params(
+        ("org_id" = String, Path, description = "Organization name"),
+        ("id" = String, Path, description = "Issue id"),
+    ),
+    responses(
+        (status = 200, description = "Success", body = Issue),
+        (status = 404, description = "Issue not found"),
+    ),
+    extensions(
+        ("x-o2-mcp" = json!({"enabled": true, "readOnlyHint": true, "category": "issues", "description": "Get one error issue by id"}))
+    )
+)]
 async fn read(Path((org_id, id)): Path<(String, String)>) -> Response {
     match store::get(&org_id, &id).await {
         Ok(Some(issue)) => Json(issue).into_response(),
@@ -83,11 +142,36 @@ async fn read(Path((org_id, id)): Path<(String, String)>) -> Response {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, ToSchema)]
 struct UpdateBody {
+    /// `unresolved`, `resolved` or `ignored`.
     status: String,
 }
 
+#[utoipa::path(
+    patch,
+    path = "/{org_id}/addons/issues/{id}",
+    context_path = "/api",
+    tag = "Issues",
+    operation_id = "UpdateIssueStatus",
+    summary = "Resolve, ignore or reopen an error issue",
+    description = "Sets the status of an issue. A resolved issue reopens by itself, marked as a \
+                   regression, when an event newer than the resolve is seen.",
+    security(("Authorization" = [])),
+    params(
+        ("org_id" = String, Path, description = "Organization name"),
+        ("id" = String, Path, description = "Issue id"),
+    ),
+    request_body(content = UpdateBody, content_type = "application/json"),
+    responses(
+        (status = 200, description = "The issue after the change", body = Issue),
+        (status = 400, description = "Unknown status"),
+        (status = 404, description = "Issue not found"),
+    ),
+    extensions(
+        ("x-o2-mcp" = json!({"enabled": true, "readOnlyHint": false, "category": "issues", "description": "Set an error issue's status to resolved, ignored or unresolved"}))
+    )
+)]
 async fn update(
     Path((org_id, id)): Path<(String, String)>,
     headers: HeaderMap,
