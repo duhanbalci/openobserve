@@ -33,21 +33,31 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
       </OTabs>
     </template>
     <template #actions>
+      <OButton
+        v-for="name in SOURCES"
+        :key="name"
+        :variant="source === name ? 'primary' : 'outline'"
+        size="sm"
+        :data-test="`addon-issues-source-${name}`"
+        @click="source = name"
+      >
+        {{ raw(SOURCE_LABELS[name]) }}
+      </OButton>
       <OButton variant="outline" size="sm" data-test="addon-issues-refresh" @click="load">
         {{ raw("Refresh") }}
       </OButton>
     </template>
 
     <OEmptyState
-      v-if="!loading && !issues.length"
+      v-if="!loading && !shown.length"
       variant="no-results"
-      :title="raw(failed ? 'Issues could not be loaded' : EMPTY_TITLES[tab])"
+      :title="raw(failed ? 'Issues could not be loaded' : emptyTitle)"
       hide-action
       data-test="addon-issues-empty"
     />
     <OTable
       v-else
-      :data="issues"
+      :data="shown"
       :columns="columns"
       row-key="id"
       :loading="loading"
@@ -77,6 +87,13 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
           <OTag v-if="row.regressed_at" variant="error-outline" size="sm">
             {{ raw("Regressed") }}
           </OTag>
+        </div>
+      </template>
+
+      <template #cell-stream_name="{ row }">
+        <div class="flex min-w-0 flex-col py-1">
+          <span>{{ raw(SOURCE_LABELS[sourceOf(row as Issue)]) }}</span>
+          <span class="text-text-secondary truncate text-sm">{{ row.stream_name }}</span>
         </div>
       </template>
 
@@ -147,6 +164,19 @@ import issuesService, { type Issue, type IssueStatus } from "./issuesService";
 import { STATUS_LABELS, STATUS_VARIANTS } from "./issueStatus";
 
 type Tab = IssueStatus | "all";
+type Source = "all" | "backend" | "browser";
+
+const SOURCES: readonly Source[] = ["all", "backend", "browser"];
+const SOURCE_LABELS: Record<Source, string> = {
+  all: "All sources",
+  backend: "Backend",
+  browser: "Browser",
+};
+/** The stream every RUM event is written to. */
+const RUM_STREAM = "_rumdata";
+
+const sourceOf = (issue: Issue): Source =>
+  issue.stream_name === RUM_STREAM ? "browser" : "backend";
 
 const TABS: readonly Tab[] = ["unresolved", "resolved", "ignored", "all"];
 const TAB_LABELS: Record<Tab, string> = {
@@ -167,10 +197,22 @@ const router = useRouter();
 const org = computed<string>(() => store.state.selectedOrganization?.identifier ?? "");
 
 const tab = ref<Tab>("unresolved");
+const source = ref<Source>("all");
 const issues = ref<Issue[]>([]);
 const loading = ref(false);
 const failed = ref(false);
 const saving = ref<string | null>(null);
+
+const shown = computed(() =>
+  source.value === "all"
+    ? issues.value
+    : issues.value.filter((issue) => sourceOf(issue) === source.value),
+);
+const emptyTitle = computed(() =>
+  source.value !== "all" && issues.value.length
+    ? `No ${SOURCE_LABELS[source.value].toLowerCase()} issues here`
+    : EMPTY_TITLES[tab.value],
+);
 // A slow answer for a tab the user has already left must not replace the current list.
 let request = 0;
 
@@ -227,7 +269,7 @@ const columns = computed<OTableColumnDef<Issue>[]>(() => [
     minSize: 320,
   },
   { id: "status", header: raw("Status"), accessorKey: "status", size: 200 },
-  { id: "stream_name", header: raw("Stream"), accessorKey: "stream_name", size: 140 },
+  { id: "stream_name", header: raw("Source"), accessorKey: "stream_name", size: 140 },
   {
     id: "event_count",
     header: raw("Events"),

@@ -7,8 +7,11 @@ if .type == "error" && exists(.error_message) {
   # error is known by its type and its message with the changing parts removed.
   ex_type = to_string(.error_type) ?? "Error"
   message = to_string(.error_message) ?? ""
-  stable = replace(message, r'[0-9a-fA-F]{6,}', "*")
-  stable = replace(stable, r'\d+', "*")
+  # The hash in a built file's name, long hex ids and long numbers change from one
+  # event to the next. Short numbers such as an HTTP status are part of the error.
+  stable = replace(message, r'[-.][A-Za-z0-9_-]{8}\.(js|mjs|css)\b', "-*.$1")
+  stable = replace(stable, r'\b[0-9a-fA-F]{6,}\b', "*")
+  stable = replace(stable, r'\d{4,}', "*")
 
   first = split(message, "\n")[0]
   .error_title = ex_type + ": " + to_string(first)

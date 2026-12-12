@@ -176,9 +176,12 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
         <section v-if="event && rawStack" :class="CARD" data-test="addon-issue-stack">
           <div class="flex items-center gap-2">
             <OText variant="card-title" as="h3">{{ raw("Stack trace") }}</OText>
+            <OTag v-if="resolved" variant="success-soft" size="sm" data-test="addon-issue-mapped">
+              {{ raw("Original source") }}
+            </OTag>
             <span class="flex-1" />
             <OButton
-              v-if="exceptions && hiddenFrames"
+              v-if="exceptions && !resolved && hiddenFrames"
               variant="outline"
               size="xs"
               data-test="addon-issue-all-frames"
@@ -187,7 +190,7 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
               {{ raw(allFrames ? "App frames only" : `All frames (+${hiddenFrames})`) }}
             </OButton>
             <OButton
-              v-if="exceptions"
+              v-if="exceptions || resolved"
               variant="outline"
               size="xs"
               data-test="addon-issue-raw-stack"
@@ -197,7 +200,38 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
             </OButton>
           </div>
 
-          <OCodeBlock v-if="!exceptions || rawView" :code="rawStack" :highlight="false" />
+          <OCodeBlock
+            v-if="rawView || (!resolved && !exceptions)"
+            :code="rawStack"
+            :highlight="false"
+          />
+          <ol
+            v-else-if="resolved"
+            class="border-border-default overflow-hidden rounded border"
+            data-test="addon-issue-resolved-stack"
+          >
+            <li
+              v-for="(frame, position) in resolved"
+              :key="position"
+              class="border-border-default border-b last:border-b-0"
+            >
+              <div class="px-3 py-1.5">
+                <div class="font-mono text-xs font-medium break-all">{{ frame.method }}</div>
+                <div class="text-text-secondary font-mono text-xs break-all">
+                  {{ frame.file }}:{{ frame.line }}:{{ frame.column }}
+                </div>
+              </div>
+              <pre
+                v-if="frame.context.length"
+                class="bg-surface-subtle border-border-default overflow-x-auto border-t py-1 font-mono text-xs"
+              ><div
+                v-for="line in frame.context"
+                :key="line.number"
+                class="flex gap-3 px-3"
+                :class="line.current ? 'bg-badge-error-soft-bg font-medium' : ''"
+              ><span class="text-text-secondary w-10 shrink-0 text-right select-none">{{ line.number }}</span><span>{{ line.text }}</span></div></pre>
+            </li>
+          </ol>
           <template v-else>
             <div
               v-for="(exception, position) in exceptions"
@@ -321,6 +355,7 @@ import OTimeCell from "@/lib/core/Table/cells/OTimeCell.vue";
 import OText from "@/lib/core/Typography/OText.vue";
 import { toast } from "@/lib/feedback/Toast/useToast";
 import OSearchInput from "@/lib/forms/SearchInput/OSearchInput.vue";
+import sourcemapsService from "@/services/sourcemaps";
 import { raw } from "@/types/i18n";
 import { b64EncodeUnicode } from "@/utils/zincutils";
 
@@ -337,6 +372,7 @@ import {
 } from "./issueQueries";
 import issuesService, { type Issue, type IssueStatus } from "./issuesService";
 import { STATUS_LABELS, STATUS_VARIANTS } from "./issueStatus";
+import { resolvedFrames, type ResolvedFrame, type TranslatedLine } from "./sourceMaps";
 import { parseStackTrace, type StackFrame } from "./stackTrace";
 
 type FrameRow = { kind: "frame"; frame: StackFrame } | { kind: "collapsed"; count: number };
@@ -429,6 +465,34 @@ const rawStack = computed(
   () => text(event.value?.exception_stacktrace) || text(event.value?.error_stack),
 );
 const exceptions = computed(() => (rawStack.value ? parseStackTrace(rawStack.value) : null));
+
+// A browser event's stack points into minified bundles. When source maps were uploaded
+// for its service, environment and version, the server translates it back.
+const resolved = ref<ResolvedFrame[] | null>(null);
+let resolveRequest = 0;
+
+const resolveStack = async () => {
+  const request = ++resolveRequest;
+  resolved.value = null;
+  const stack = text(event.value?.error_stack);
+  if (!stack) return;
+  try {
+    const { data } = await sourcemapsService.translateStackTrace(org.value, {
+      stacktrace: stack,
+      service: text(event.value?.service) || undefined,
+      version: text(event.value?.version) || undefined,
+      env: text(event.value?.env) || undefined,
+    });
+    if (request !== resolveRequest) return;
+    const answer = Array.isArray(data.stacktrace) ? data.stacktrace[0] : data.stacktrace;
+    resolved.value = resolvedFrames((answer?.stack ?? []) as TranslatedLine[]);
+  } catch {
+    // Without a translation the page shows the stack as it was sent.
+    if (request === resolveRequest) resolved.value = null;
+  }
+};
+
+watch(event, resolveStack);
 const hiddenFrames = computed(
   () =>
     exceptions.value?.flatMap((exception) => exception.frames).filter((frame) => !frame.inApp)
