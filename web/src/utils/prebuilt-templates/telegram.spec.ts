@@ -1,6 +1,8 @@
 // Fork addition (2026-12-12), not part of upstream.
 
 import { describe, expect, it } from "vitest";
+import { createI18n } from "vue-i18n";
+import en from "@/locales/languages/en-US.json";
 import {
   generateDestinationUrl,
   generatePrebuiltMetadata,
@@ -100,5 +102,24 @@ describe("Telegram prebuilt destination", () => {
     expect(valid("threadId", "")).toBe(true);
     expect(valid("threadId", "42")).toBe(true);
     expect(valid("threadId", "general")).toBe(false);
+  });
+
+  it("has field texts the i18n compiler accepts", () => {
+    const i18n = createI18n({ legacy: false, locale: "en", messages: { en } });
+    const keys = telegramConfig.credentialFields.flatMap((f) => [f.labelKey, f.hintKey!]);
+    keys.push(
+      "alerts.prebuiltDestinations.invalidTelegramBotToken",
+      "alerts.prebuiltDestinations.invalidTelegramChatId",
+      "alerts.prebuiltDestinations.invalidTelegramThreadId",
+      "alert_destinations.prebuilt.telegramDescription",
+    );
+    for (const key of keys) {
+      const text = i18n.global.t(key);
+      expect(text, key).not.toBe(key);
+      expect(text, key).not.toContain("{");
+    }
+    expect(i18n.global.t("alerts.prebuiltDestinations.telegramBotTokenHelp")).toContain(
+      "@BotFather",
+    );
   });
 });
