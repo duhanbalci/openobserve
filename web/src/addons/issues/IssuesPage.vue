@@ -43,6 +43,14 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
       >
         {{ raw(SOURCE_LABELS[name]) }}
       </OButton>
+      <OButton
+        variant="outline"
+        size="sm"
+        data-test="addon-issues-notifications"
+        @click="notificationsOpen = true"
+      >
+        {{ raw("Notifications") }}
+      </OButton>
       <OButton variant="outline" size="sm" data-test="addon-issues-refresh" @click="load">
         {{ raw("Refresh") }}
       </OButton>
@@ -140,6 +148,7 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
         </div>
       </template>
     </OTable>
+    <IssueNotificationsDialog v-if="notificationsOpen" v-model:open="notificationsOpen" />
   </OPageLayout>
 </template>
 
@@ -160,6 +169,7 @@ import OTab from "@/lib/navigation/Tabs/OTab.vue";
 import OTabs from "@/lib/navigation/Tabs/OTabs.vue";
 import { raw } from "@/types/i18n";
 
+import IssueNotificationsDialog from "./IssueNotificationsDialog.vue";
 import issuesService, { type Issue, type IssueStatus } from "./issuesService";
 import { STATUS_LABELS, STATUS_VARIANTS } from "./issueStatus";
 
@@ -193,6 +203,7 @@ const EMPTY_TITLES: Record<Tab, string> = {
 };
 
 const store = useStore();
+const notificationsOpen = ref(false);
 const router = useRouter();
 const org = computed<string>(() => store.state.selectedOrganization?.identifier ?? "");
 

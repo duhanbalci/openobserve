@@ -70,7 +70,7 @@ pub fn run() {
     });
 }
 
-async fn is_leader() -> bool {
+pub(super) async fn is_leader() -> bool {
     let schedulers = infra::cluster::get_cached_nodes(|node| {
         node.status == NodeStatus::Online && node.is_scheduler()
     })
@@ -152,13 +152,17 @@ async fn scan_stream(org_id: &str, stream_name: &str) -> anyhow::Result<()> {
             } else {
                 store::update(&issue).await?;
             }
-            if notify::enabled()
-                && let Some(event) = notify::event_of(before.as_ref(), &issue, first_scan)
-            {
+            if let Some(event) = notify::event_of(before.as_ref(), &issue, first_scan) {
                 events.push((event, issue));
             }
         }
-        notify::send(events);
+        // After the issue rows: a message is only queued for an issue that is saved. A failure
+        // here must not fail the scan, which would read and count the same events again.
+        if let Err(e) = notify::queue(&events).await {
+            log::error!(
+                "[addons::issues] could not queue notifications of {org_id}/{stream_name}: {e}"
+            );
+        }
     }
     // Moved only after every row is written: a failed scan is read again, not skipped.
     store::set_scanned_until(org_id, stream_name, until).await

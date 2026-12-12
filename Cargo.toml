@@ -250,6 +250,7 @@ transform.workspace = true
 [workspace]
 members = [
     "src/addons",
+    "src/addons/ingest",
     "src/api/http",
     "src/api/grpc",
     "src/api/ingest",
@@ -332,6 +333,7 @@ openobserve-synthetics = { path = "src/synthetics" }
 search = { path = "src/search" }
 openobserve-cipher = { path = "src/cipher" }
 addons = { path = "src/addons" }
+addons-ingest = { path = "src/addons/ingest" }
 db = { path = "src/db" }
 search_service = { path = "src/search_service" }
 usage_reporting = { path = "src/usage_reporting" }

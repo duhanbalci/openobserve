@@ -28,16 +28,19 @@ pub enum NotificationKind {
     Synthetics,
     Downtime,
     OnCall,
+    // Fork (2026-12-12): error issues of the addons crate, which is not part of upstream.
+    Issue,
 }
 
 impl NotificationKind {
-    pub const ALL: [NotificationKind; 6] = [
+    pub const ALL: [NotificationKind; 7] = [
         NotificationKind::Alert,
         NotificationKind::Incident,
         NotificationKind::Anomaly,
         NotificationKind::Synthetics,
         NotificationKind::Downtime,
         NotificationKind::OnCall,
+        NotificationKind::Issue,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -48,6 +51,7 @@ impl NotificationKind {
             NotificationKind::Synthetics => "synthetics",
             NotificationKind::Downtime => "downtime",
             NotificationKind::OnCall => "on_call",
+            NotificationKind::Issue => "issue",
         }
     }
 
@@ -60,6 +64,7 @@ impl NotificationKind {
             NotificationKind::Synthetics => "Synthetics",
             NotificationKind::Downtime => "Downtime",
             NotificationKind::OnCall => "On-call",
+            NotificationKind::Issue => "Issue",
         }
     }
 
@@ -74,6 +79,7 @@ impl NotificationKind {
             (NotificationKind::Downtime, NotificationEvent::Resolved) => "Ended",
             (NotificationKind::OnCall, NotificationEvent::Firing) => "Paged",
             (NotificationKind::OnCall, NotificationEvent::Resolved) => "Acknowledged",
+            (NotificationKind::Issue, NotificationEvent::Firing) => "Unresolved",
             _ => event.label(),
         }
     }

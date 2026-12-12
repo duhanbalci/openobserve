@@ -147,7 +147,7 @@ impl StreamRecordNeeds {
     /// Whether the stream's records must keep their JSON form, ruling out the columnar path.
     fn json_records(&self, stream_name: &str) -> bool {
         // Fork (2026-12-12): the addons crate reads records as JSON to fingerprint errors.
-        addons::issues::fingerprint::READS_JSON_RECORDS
+        addons_ingest::fingerprint::READS_JSON_RECORDS
             || !self.executable_pipelines.is_empty()
             || matches!(self.user_defined_schema_map.get(stream_name), Some(Some(_)))
             || self

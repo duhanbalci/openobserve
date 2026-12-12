@@ -24,6 +24,7 @@ pub mod issues;
 pub async fn init() -> anyhow::Result<()> {
     issues::store::init_tables().await?;
     issues::scan::run();
+    issues::notify::run();
     Ok(())
 }
 

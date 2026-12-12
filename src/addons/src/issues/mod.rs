@@ -19,7 +19,8 @@
 //! new events from each log stream that has the field and keeps one row per fingerprint in
 //! `addon_issues`; [`http`] lists the rows and changes their status.
 
-pub mod fingerprint;
+pub use addons_ingest::fingerprint;
+
 pub mod http;
 pub mod model;
 pub mod notify;

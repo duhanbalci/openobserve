@@ -14,6 +14,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 //! `/api/{org_id}/addons/issues`: list issues, read one, change its status.
+//! `/api/{org_id}/addons/issue_notifications`: who is told about new issues and regressions.
 //!
 //! The upstream auth middleware has already checked that the caller is a member of the
 //! organization and has written the caller's email into the `user_id` header.
@@ -32,6 +33,7 @@ use utoipa::{IntoParams, OpenApi, ToSchema};
 
 use super::{
     model::{self, Issue, Status},
+    notify::Settings,
     store::{self, ListFilter},
 };
 
@@ -42,13 +44,17 @@ pub fn routes() -> Router {
     Router::new()
         .route("/{org_id}/addons/issues", get(list))
         .route("/{org_id}/addons/issues/{id}", get(read).patch(update))
+        .route(
+            "/{org_id}/addons/issue_notifications",
+            get(read_notifications).put(write_notifications),
+        )
 }
 
 /// The OpenAPI description of the routes. The MCP server builds its tools from it.
 #[derive(OpenApi)]
 #[openapi(
-    paths(list, read, update),
-    components(schemas(Issue, Status, IssueList, UpdateBody))
+    paths(list, read, update, read_notifications, write_notifications),
+    components(schemas(Issue, Status, IssueList, UpdateBody, Settings))
 )]
 pub struct IssuesApi;
 
@@ -196,6 +202,87 @@ async fn update(
     }
 }
 
+#[utoipa::path(
+    get,
+    path = "/{org_id}/addons/issue_notifications",
+    context_path = "/api",
+    tag = "Issues",
+    operation_id = "GetIssueNotificationSettings",
+    summary = "Get who is told about error issues",
+    security(("Authorization" = [])),
+    params(("org_id" = String, Path, description = "Organization name")),
+    responses((status = 200, description = "Success", body = Settings)),
+    extensions(
+        ("x-o2-mcp" = json!({"enabled": true, "readOnlyHint": true, "category": "issues", "description": "Get which alert destinations are notified about new error issues and regressions"}))
+    )
+)]
+async fn read_notifications(Path(org_id): Path<String>) -> Response {
+    match store::notification_settings(&org_id).await {
+        Ok(settings) => Json(settings).into_response(),
+        Err(e) => failed(e),
+    }
+}
+
+/// The settings as they are saved: names trimmed, empty ones and repeats dropped.
+fn cleaned(mut settings: Settings) -> Settings {
+    let mut names: Vec<String> = Vec::new();
+    for name in settings.destinations {
+        let name = name.trim().to_string();
+        if !name.is_empty() && !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    settings.destinations = names;
+    settings
+}
+
+#[utoipa::path(
+    put,
+    path = "/{org_id}/addons/issue_notifications",
+    context_path = "/api",
+    tag = "Issues",
+    operation_id = "SetIssueNotificationSettings",
+    summary = "Choose who is told about error issues",
+    description = "Sets the alert destinations that get a message for a new issue and for a \
+                   resolved issue that was seen again. An empty list turns the messages off.",
+    security(("Authorization" = [])),
+    params(("org_id" = String, Path, description = "Organization name")),
+    request_body(content = Settings, content_type = "application/json"),
+    responses(
+        (status = 200, description = "The settings as saved", body = Settings),
+        (status = 400, description = "A name is not an alert destination of the organization"),
+    ),
+    extensions(
+        ("x-o2-mcp" = json!({"enabled": true, "readOnlyHint": false, "category": "issues", "description": "Set which alert destinations are notified about new error issues and regressions"}))
+    )
+)]
+async fn write_notifications(
+    Path(org_id): Path<String>,
+    headers: HeaderMap,
+    Json(body): Json<Settings>,
+) -> Response {
+    let settings = cleaned(body);
+    for name in &settings.destinations {
+        match db::alerts::destinations::get(&org_id, name).await {
+            Ok(destination) if destination.is_alert_destinations() => {}
+            _ => {
+                return refused(
+                    StatusCode::BAD_REQUEST,
+                    &format!("'{name}' is not an alert destination of this organization"),
+                );
+            }
+        }
+    }
+    let user = headers
+        .get("user_id")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default();
+    match store::set_notification_settings(&org_id, &settings, user, now_micros()).await {
+        Ok(()) => Json(settings).into_response(),
+        Err(e) => failed(e),
+    }
+}
+
 fn refused(code: StatusCode, message: &str) -> Response {
     (
         code,
@@ -207,4 +294,33 @@ fn refused(code: StatusCode, message: &str) -> Response {
 fn failed(error: anyhow::Error) -> Response {
     log::error!("[addons::issues] request failed: {error}");
     refused(StatusCode::INTERNAL_SERVER_ERROR, "internal error")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn destination_names_are_trimmed_and_listed_once() {
+        let saved = cleaned(Settings {
+            destinations: vec![
+                " telegram ".into(),
+                "".into(),
+                "mail".into(),
+                "telegram".into(),
+                "  ".into(),
+            ],
+            on_new: true,
+            on_regression: false,
+        });
+        assert_eq!(saved.destinations, vec!["telegram", "mail"]);
+        assert!(saved.on_new);
+        assert!(!saved.on_regression);
+    }
+
+    #[test]
+    fn a_body_that_names_only_destinations_keeps_both_events_on() {
+        let settings: Settings = serde_json::from_str(r#"{"destinations":["telegram"]}"#).unwrap();
+        assert!(settings.on_new && settings.on_regression);
+    }
 }

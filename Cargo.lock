@@ -22,22 +22,31 @@ checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 name = "addons"
 version = "0.1.0"
 dependencies = [
+ "addons-ingest",
  "anyhow",
  "axum",
+ "chrono",
  "config",
  "db",
- "hex",
  "infra",
  "log",
- "regex",
- "reqwest 0.13.4",
+ "openobserve-core",
  "sea-orm",
  "search_service",
  "serde",
  "serde_json",
- "sha1 0.10.7",
  "tokio",
  "utoipa",
+]
+
+[[package]]
+name = "addons-ingest"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "regex",
+ "serde_json",
+ "sha1 0.10.7",
 ]
 
 [[package]]
@@ -8391,7 +8400,7 @@ dependencies = [
 name = "openobserve-core"
 version = "0.1.0"
 dependencies = [
- "addons",
+ "addons-ingest",
  "anyhow",
  "argon2",
  "arrow",
