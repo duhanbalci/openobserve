@@ -60,6 +60,7 @@ vrl.workspace = true
 promql.workspace = true
 promql-service.workspace = true
 search.workspace = true
+addons.workspace = true
 search_service.workspace = true
 ingestion-common.workspace = true
 schema.workspace = true

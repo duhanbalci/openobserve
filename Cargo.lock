@@ -26,12 +26,15 @@ dependencies = [
  "axum",
  "config",
  "db",
+ "hex",
  "infra",
  "log",
+ "regex",
  "sea-orm",
  "search_service",
  "serde",
  "serde_json",
+ "sha1 0.10.7",
  "tokio",
  "utoipa",
 ]
@@ -8387,6 +8390,7 @@ dependencies = [
 name = "openobserve-core"
 version = "0.1.0"
 dependencies = [
+ "addons",
  "anyhow",
  "argon2",
  "arrow",

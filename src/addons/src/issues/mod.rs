@@ -15,10 +15,11 @@
 
 //! Error issues: every error log carrying the same `error_fingerprint` is one issue.
 //!
-//! A pipeline function writes `error_fingerprint` at ingestion. [`scan`] reads new events
-//! from each log stream that has the field and keeps one row per fingerprint in
+//! [`fingerprint`] writes `error_fingerprint` onto error records at ingestion. [`scan`] reads
+//! new events from each log stream that has the field and keeps one row per fingerprint in
 //! `addon_issues`; [`http`] lists the rows and changes their status.
 
+pub mod fingerprint;
 pub mod http;
 pub mod model;
 pub mod scan;

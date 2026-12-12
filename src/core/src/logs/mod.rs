@@ -373,6 +373,10 @@ async fn write_logs_by_stream(
             super::onboarding::on_user_stream_created(org_id, StreamType::Logs, &stream_name);
         }
 
+        // Fork (2026-12-12): error records get their fingerprint from the addons crate.
+        let mut json_data = json_data;
+        addons::issues::fingerprint::enrich(&mut json_data);
+
         // write json data by stream
         let mut req_stats = write_logs(
             thread_id,
