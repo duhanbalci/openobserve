@@ -43,6 +43,7 @@ const FIELD_MAX: usize = 300;
 const MAX_FIELDS: usize = 20;
 const ROWS_MAX: usize = 1000;
 const MAX_BUTTONS: usize = 8;
+const LINK_LINE_MAX: usize = 400;
 const BUTTON_LABEL_MAX: usize = 64;
 /// Sent when a template leaves the title, body, fields and rows all empty.
 const EMPTY_TEXT: &str = "OpenObserve notification";
@@ -75,6 +76,17 @@ pub fn card_for_shipped_template(
         && template.kind == TemplateKind::Custom
         && config::prebuilt_loader::is_shipped_prebuilt_body(&template.name, &template.body);
     shipped.then(|| compiled_fallback(org_id))
+}
+
+/// Whether Telegram takes the URL's host for a button: a domain name with a dot in it.
+fn has_public_host(url: &str) -> bool {
+    match url::Url::parse(url).ok().as_ref().and_then(|u| u.host()) {
+        Some(url::Host::Domain(domain)) => {
+            let domain = domain.trim_end_matches('.').to_ascii_lowercase();
+            domain.contains('.') && !domain.ends_with(".localhost")
+        }
+        _ => false,
+    }
 }
 
 fn rows_text(c: &RenderedContent) -> String {
@@ -134,6 +146,21 @@ pub fn render_telegram(c: &RenderedContent, ctx: &NotificationContext) -> Value 
             left += 1;
         }
     }
+    // Telegram answers 400 to the whole message for a button whose host it does not take as
+    // public (`localhost`, an address, a bare service name), so such a link is written as text.
+    let (buttons, written): (Vec<_>, Vec<_>) = c
+        .links
+        .iter()
+        .filter_map(|link| dispatchable_url(&link.url).map(|url| (link, url)))
+        .partition(|(_, url)| has_public_host(url));
+    let mut link_lines = Vec::new();
+    for (link, url) in written {
+        let line = format!("{}: {url}", link.display_label().trim());
+        if let Some(line) = take(&line, LINK_LINE_MAX, &mut left) {
+            link_lines.push(escape_html(&line));
+            left += 1;
+        }
+    }
     let rows = take(&rows_text(c), ROWS_MAX, &mut left);
     if let Some(body) = take(&c.body_markdown, TEXT_MAX, &mut left) {
         parts.push(escape_html(&body));
@@ -143,6 +170,9 @@ pub fn render_telegram(c: &RenderedContent, ctx: &NotificationContext) -> Value 
     }
     if let Some(rows) = rows {
         parts.push(format!("<pre>{}</pre>", escape_html(&rows)));
+    }
+    if !link_lines.is_empty() {
+        parts.push(link_lines.join("\n"));
     }
     if parts.is_empty() {
         parts.push(EMPTY_TEXT.to_string());
@@ -163,14 +193,13 @@ pub fn render_telegram(c: &RenderedContent, ctx: &NotificationContext) -> Value 
         message["message_thread_id"] = json!(thread_id);
     }
 
-    // Telegram refuses the whole message for a button URL it cannot open, so such a link is
-    // dropped. One button per row keeps long labels readable.
-    let buttons: Vec<Value> = c
-        .links
-        .iter()
-        .filter_map(|link| dispatchable_url(&link.url).map(|url| (link, url)))
+    // One button per row keeps long labels readable.
+    let buttons: Vec<Value> = buttons
+        .into_iter()
         .take(MAX_BUTTONS)
-        .map(|(link, url)| json!([{ "text": clamp(link.display_label(), BUTTON_LABEL_MAX), "url": url }]))
+        .map(|(link, url)| {
+            json!([{ "text": clamp(link.display_label(), BUTTON_LABEL_MAX), "url": url }])
+        })
         .collect();
     if !buttons.is_empty() {
         message["reply_markup"] = json!({ "inline_keyboard": buttons });
@@ -436,5 +465,46 @@ mod tests {
         );
         assert_eq!(ChannelFormat::Telegram.wire_name(), "telegram");
         assert_eq!(ChannelFormat::Telegram.channel_family(), "telegram");
+    }
+
+    #[test]
+    fn a_link_to_a_host_telegram_refuses_as_a_button_is_written_into_the_text() {
+        let mut c = content();
+        c.links = vec![
+            Link::authored(
+                "Local",
+                "http://localhost:5180/web/short/abc?org_identifier=default",
+            ),
+            Link::authored("By address", "http://10.0.0.5:5080/web/x"),
+            Link::authored("Internal", "http://openobserve:5080/web/x"),
+            Link::authored("Public", "https://o2.example.com/web/x"),
+        ];
+        let v = render_telegram(&c, &ctx(&[]));
+        assert_eq!(
+            v["reply_markup"]["inline_keyboard"],
+            json!([[{ "text": "Public", "url": "https://o2.example.com/web/x" }]])
+        );
+        let text = v["text"].as_str().unwrap();
+        assert!(
+            text.contains("Local: http://localhost:5180/web/short/abc?org_identifier=default"),
+            "{text}"
+        );
+        assert!(
+            text.contains("By address: http://10.0.0.5:5080/web/x"),
+            "{text}"
+        );
+        assert!(
+            text.contains("Internal: http://openobserve:5080/web/x"),
+            "{text}"
+        );
+        assert!(!text.contains("o2.example.com"), "{text}");
+    }
+
+    #[test]
+    fn only_local_links_send_no_keyboard_at_all() {
+        let mut c = content();
+        c.links = vec![Link::authored("Local", "http://localhost:5180/a")];
+        let v = render_telegram(&c, &ctx(&[]));
+        assert!(v.get("reply_markup").is_none(), "{v}");
     }
 }
