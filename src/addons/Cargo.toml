@@ -17,6 +17,7 @@ hex.workspace = true
 infra.workspace = true
 log.workspace = true
 regex.workspace = true
+reqwest.workspace = true
 sea-orm.workspace = true
 search_service.workspace = true
 serde.workspace = true

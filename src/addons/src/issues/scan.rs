@@ -27,7 +27,7 @@ use serde_json::Value;
 
 use super::{
     model::{self, NewIssue, Observation},
-    store,
+    notify, store,
 };
 
 /// The field a pipeline function writes on every error event.
@@ -104,10 +104,9 @@ async fn scan_stream(org_id: &str, stream_name: &str) -> anyhow::Result<()> {
     }
     let now = now_micros();
     let until = now - SCAN_LAG_MICROS;
-    let from = match store::scanned_until(org_id, stream_name).await? {
-        Some(scanned_until) => scanned_until,
-        None => until - FIRST_SCAN_LOOKBACK_MICROS,
-    };
+    let scanned_until = store::scanned_until(org_id, stream_name).await?;
+    let first_scan = scanned_until.is_none();
+    let from = scanned_until.unwrap_or(until - FIRST_SCAN_LOOKBACK_MICROS);
     if until <= from {
         return Ok(());
     }
@@ -138,6 +137,7 @@ async fn scan_stream(org_id: &str, stream_name: &str) -> anyhow::Result<()> {
                 .into_iter()
                 .map(|issue| (issue.fingerprint.clone(), issue))
                 .collect();
+        let mut events = Vec::new();
         for observation in &seen {
             let before = existing.remove(&observation.fingerprint);
             let is_new = before.is_none();
@@ -146,13 +146,19 @@ async fn scan_stream(org_id: &str, stream_name: &str) -> anyhow::Result<()> {
                 org_id,
                 stream_name,
             };
-            let issue = model::observe(before, new, observation, now);
+            let issue = model::observe(before.clone(), new, observation, now);
             if is_new {
                 store::insert(&issue).await?;
             } else {
                 store::update(&issue).await?;
             }
+            if notify::enabled()
+                && let Some(event) = notify::event_of(before.as_ref(), &issue, first_scan)
+            {
+                events.push((event, issue));
+            }
         }
+        notify::send(events);
     }
     // Moved only after every row is written: a failed scan is read again, not skipped.
     store::set_scanned_until(org_id, stream_name, until).await

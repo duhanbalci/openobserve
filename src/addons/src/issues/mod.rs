@@ -22,5 +22,6 @@
 pub mod fingerprint;
 pub mod http;
 pub mod model;
+pub mod notify;
 pub mod scan;
 pub mod store;

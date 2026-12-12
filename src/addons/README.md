@@ -28,5 +28,21 @@ environment variables adjust that, each a comma-separated list of namespaces:
 A record that arrives with its own `error_fingerprint` keeps it. `error_title`
 and `error_culprit` are written next to the fingerprint for the issue list.
 
+A webhook can be told about a new issue and about a resolved issue that came
+back (`issues/notify.rs`). It is off until the operator sets:
+
+- `ZO_ADDONS_ISSUES_WEBHOOK_URL`: where to POST.
+- `ZO_ADDONS_ISSUES_WEBHOOK_BODY`: the JSON body. `{event}`, `{title}`,
+  `{culprit}`, `{source}`, `{org}`, `{count}` and `{url}` are replaced by their
+  values, escaped for a JSON string. The default suits Slack-style webhooks:
+  `{"text":"{event}: {title}\n{culprit}\n{source} · {count} events\n{url}"}`.
+
+For a Telegram bot the URL is `https://api.telegram.org/bot<token>/sendMessage`
+and the body adds the chat: `{"chat_id":"<id>","text":"{event}: {title}\n{url}"}`.
+
+More events of an open issue, ignored issues and the first scan of a stream
+(its history) send nothing. One scan of one stream sends at most five messages
+and sums the rest up in one. The link in `{url}` is built from `ZO_WEB_URL`.
+
 Tables (`addon_issues`, `addon_issue_scans`) are created at startup and are not
 in the upstream migration list.

@@ -30,6 +30,7 @@ dependencies = [
  "infra",
  "log",
  "regex",
+ "reqwest 0.13.4",
  "sea-orm",
  "search_service",
  "serde",
