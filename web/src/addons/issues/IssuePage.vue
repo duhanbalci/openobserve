@@ -149,6 +149,16 @@ Licensed under the GNU Affero General Public License, version 3 or later. -->
                 <span class="text-text-secondary text-xs">{{ name }}</span>
                 <span class="max-w-80 truncate text-sm" :title="value">{{ value }}</span>
               </div>
+              <div v-if="event.session_id" class="flex items-end">
+                <OButton
+                  variant="outline"
+                  size="xs"
+                  data-test="addon-issue-open-session"
+                  @click="openSession"
+                >
+                  {{ raw("Open session replay") }}
+                </OButton>
+              </div>
               <div v-if="event.trace_id" class="flex items-end">
                 <OButton
                   variant="outline"
@@ -337,6 +347,13 @@ const SECOND = 1_000_000;
 /** Shown under the message when the event has them, in this order. */
 const HIGHLIGHT_FIELDS = [
   "service_name",
+  "service",
+  "version",
+  "error_handling",
+  "view_url_path",
+  "browser_name",
+  "os_name",
+  "usr_id",
   "severity",
   "deployment_environment",
   "requestmethod",
@@ -356,9 +373,14 @@ const FACET_FIELDS = [
   "userid",
   "storeid",
   "machinename",
+  "version",
+  "view_url_path",
+  "browser_name",
+  "os_name",
+  "usr_id",
 ];
 /** Shown in their own sections. */
-const LONG_FIELDS = new Set(["body", "exception_stacktrace", "error"]);
+const LONG_FIELDS = new Set(["body", "exception_stacktrace", "error", "error_stack"]);
 
 const store = useStore();
 const route = useRoute();
@@ -398,10 +420,14 @@ const shortType = computed(() => {
 
 const message = computed(() => {
   if (!event.value) return "";
-  return text(event.value.exception_message) || text(event.value.body).split("\n")[0];
+  const { exception_message, error_message, body } = event.value;
+  return text(exception_message) || text(error_message) || text(body).split("\n")[0];
 });
 
-const rawStack = computed(() => text(event.value?.exception_stacktrace));
+// A backend event carries `exception_stacktrace`, a browser event `error_stack`.
+const rawStack = computed(
+  () => text(event.value?.exception_stacktrace) || text(event.value?.error_stack),
+);
 const exceptions = computed(() => (rawStack.value ? parseStackTrace(rawStack.value) : null));
 const hiddenFrames = computed(
   () =>
@@ -578,6 +604,21 @@ const openLogs = (field?: string, value?: string) => {
       to: String(end),
       sql_mode: "false",
       query: b64EncodeUnicode(filter) ?? "",
+    },
+  });
+};
+
+const openSession = () => {
+  if (!event.value) return;
+  const at = event.value._timestamp;
+  void router.push({
+    name: "SessionViewer",
+    params: { id: text(event.value.session_id) },
+    query: {
+      start_time: String(at),
+      end_time: String(at),
+      event_time: String(Math.floor(at / 1000)),
+      org_identifier: org.value,
     },
   });
 };

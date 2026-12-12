@@ -33,8 +33,17 @@ use super::{
 /// The field a pipeline function writes on every error event.
 pub const FINGERPRINT_FIELD: &str = "error_fingerprint";
 const CULPRIT_FIELD: &str = "error_culprit";
-/// The issue title is the first of these the stream has a value for.
-const TITLE_FIELDS: &[&str] = &["exception_type", "message_template_text", "body", "message"];
+/// The issue title is the first of these the stream has a value for: a title the pipeline
+/// wrote, then the error type of a backend or a browser event, then its message.
+const TITLE_FIELDS: &[&str] = &[
+    "error_title",
+    "exception_type",
+    "error_type",
+    "message_template_text",
+    "error_message",
+    "body",
+    "message",
+];
 
 const SCAN_INTERVAL_SECS: u64 = 60;
 /// A stream scanned for the first time is read this far back.
@@ -220,6 +229,27 @@ mod tests {
         assert_eq!(seen.title, "App.TimeoutException");
         assert_eq!(seen.culprit, "App.Orders.Confirm");
         assert_eq!((seen.first_seen, seen.last_seen, seen.count), (10, 90, 4));
+    }
+
+    #[test]
+    fn a_title_written_at_ingestion_wins_over_the_type() {
+        let hit = json!({
+            "error_fingerprint": "fp1", "event_count": 1, "first_seen": 10, "last_seen": 10,
+            "error_title": "TypeError: x is undefined", "exception_type": "Ignored",
+        });
+        assert_eq!(
+            observation(&hit).unwrap().title,
+            "TypeError: x is undefined"
+        );
+    }
+
+    #[test]
+    fn a_browser_error_is_titled_by_its_type() {
+        let hit = json!({
+            "error_fingerprint": "fp1", "event_count": 1, "first_seen": 10, "last_seen": 10,
+            "error_type": "TypeError", "error_message": "x is undefined",
+        });
+        assert_eq!(observation(&hit).unwrap().title, "TypeError");
     }
 
     #[test]

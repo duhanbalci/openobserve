@@ -79,13 +79,48 @@ describe("parseStackTrace", () => {
     expect(exception.message).toBe("Name not known (host:5080)");
   });
 
-  it("returns null for text that is not a .NET stack trace", () => {
+  it("reads a browser stack trace as the RUM SDK writes it", () => {
+    const text = [
+      "TypeError: Cannot read properties of undefined (reading 'price')",
+      "  at formatPrice @ https://app.example.com/assets/index-C0XF.js:412:18",
+      "  at <anonymous> @ https://app.example.com/assets/vendor-9aB2.js:2310:15",
+    ].join("\n");
+    const [exception, ...rest] = parseStackTrace(text)!;
+    expect(rest).toEqual([]);
+    expect(exception.type).toBe("TypeError");
+    expect(exception.message).toBe("Cannot read properties of undefined (reading 'price')");
+    expect(exception.frames).toEqual([
+      {
+        method: "formatPrice",
+        file: "https://app.example.com/assets/index-C0XF.js",
+        line: 412,
+        inApp: true,
+      },
+      {
+        method: "<anonymous>",
+        file: "https://app.example.com/assets/vendor-9aB2.js",
+        line: 2310,
+        inApp: true,
+      },
+    ]);
+  });
+
+  it("reads a V8 stack trace, with and without a function name", () => {
+    const text = [
+      "Error: boom",
+      "    at run (/app/index.js:10:5)",
+      "    at /app/main.js:20:1",
+    ].join("\n");
+    const [exception] = parseStackTrace(text)!;
+    expect(exception.frames).toEqual([
+      { method: "run", file: "/app/index.js", line: 10, inApp: true },
+      { method: "<anonymous>", file: "/app/main.js", line: 20, inApp: true },
+    ]);
+  });
+
+  it("returns null for text that is not a stack trace", () => {
     expect(parseStackTrace("")).toBeNull();
     expect(parseStackTrace("something went wrong")).toBeNull();
-    expect(
-      parseStackTrace(
-        "Error: boom\n    at run (/app/index.js:10:5)\n    at main (/app/index.js:20:1)",
-      ),
-    ).toBeNull();
+    expect(parseStackTrace("Error: Failed to fetch dynamically imported module")).toBeNull();
   });
 });
