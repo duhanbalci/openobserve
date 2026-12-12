@@ -62,7 +62,8 @@ describe("Prebuilt Templates Index", () => {
         "jira",
       ];
 
-      expect(PREBUILT_DESTINATION_TYPES).toHaveLength(8);
+      // Fork (2026-12-12): the catalog also offers Telegram.
+      expect(PREBUILT_DESTINATION_TYPES).toHaveLength(9);
 
       const actualTypes = PREBUILT_DESTINATION_TYPES.map((type) => type.id);
       expectedTypes.forEach((expectedType) => {

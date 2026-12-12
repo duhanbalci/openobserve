@@ -73,6 +73,8 @@ pub mod servicenow;
 pub mod slack;
 pub mod sns;
 pub mod teams;
+// Fork (2026-12-12): the Telegram renderer, which is not part of upstream.
+pub mod telegram;
 pub mod webhook;
 
 #[cfg(test)]
@@ -317,6 +319,7 @@ pub fn render(
         ChannelFormat::PagerDuty => Ok(json_body(pagerduty::render_pagerduty(content, ctx))),
         ChannelFormat::Opsgenie => Ok(json_body(opsgenie::render_opsgenie(content))),
         ChannelFormat::ServiceNow => Ok(json_body(servicenow::render_servicenow(content))),
+        ChannelFormat::Telegram => Ok(json_body(telegram::render_telegram(content, ctx))),
         ChannelFormat::Sns => {
             let (subject, message) = sns::render_sns(content);
             Ok(RenderedMessage::Sns { subject, message })

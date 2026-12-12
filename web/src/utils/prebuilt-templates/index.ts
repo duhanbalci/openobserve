@@ -23,6 +23,8 @@ export * from "./types";
 // Template configurations
 export { slackTemplate, slackConfig, slackDestinationType, slackAppDestinationTile } from "./slack";
 export { discordTemplate, discordConfig, discordDestinationType } from "./discord";
+// Fork (2026-12-12): Telegram, which is not part of upstream.
+export { telegramTemplate, telegramConfig, telegramDestinationType } from "./telegram";
 export { msteamsTemplate, msteamsConfig, msteamsDestinationType } from "./msteams";
 export { pagerdutyTemplate, pagerdutyConfig, pagerdutyDestinationType } from "./pagerduty";
 export { servicenowTemplate, servicenowConfig, servicenowDestinationType } from "./servicenow";
@@ -32,6 +34,13 @@ export { jiraTemplate, jiraConfig, jiraDestinationType } from "./jira";
 
 import { slackAppDestinationTile, slackConfig, slackDestinationType } from "./slack";
 import { discordConfig, discordDestinationType } from "./discord";
+// Fork (2026-12-12): Telegram, which is not part of upstream.
+import {
+  telegramConfig,
+  telegramDestinationType,
+  telegramMetadata,
+  telegramSendMessageUrl,
+} from "./telegram";
 import { msteamsConfig, msteamsDestinationType } from "./msteams";
 import {
   pagerdutyConfig,
@@ -60,6 +69,7 @@ import { DestinationTile, PrebuiltConfig, PrebuiltType, PrebuiltTypeId } from ".
 export const PREBUILT_DESTINATION_TYPES: PrebuiltType[] = [
   slackDestinationType,
   discordDestinationType,
+  telegramDestinationType,
   msteamsDestinationType,
   emailDestinationType,
   pagerdutyDestinationType,
@@ -71,6 +81,7 @@ export const PREBUILT_DESTINATION_TYPES: PrebuiltType[] = [
 const SHORT_KEYS: Record<PrebuiltTypeId, I18nKey> = {
   slack: "slackApp.destination.postOnly",
   discord: "alert_destinations.prebuilt.chatPostsShort",
+  telegram: "alert_destinations.prebuilt.chatPostsShort",
   msteams: "alert_destinations.prebuilt.chatPostsShort",
   email: "alert_destinations.prebuilt.emailShort",
   pagerduty: "alert_destinations.prebuilt.pageOnCallShort",
@@ -99,6 +110,7 @@ export function destinationTypeTiles(slackApp: boolean): DestinationTile[] {
 export const PREBUILT_CONFIGS: Record<string, PrebuiltConfig> = {
   slack: slackConfig,
   discord: discordConfig,
+  telegram: telegramConfig,
   msteams: msteamsConfig,
   pagerduty: pagerdutyConfig,
   servicenow: servicenowConfig,
@@ -168,6 +180,8 @@ export function generateDestinationUrl(type: string, credentials: Record<string,
     case "discord":
     case "msteams":
       return credentials.webhookUrl || "";
+    case "telegram":
+      return telegramSendMessageUrl(credentials.botToken);
     case "servicenow":
       return credentials.instanceUrl || "";
     case "jira":
@@ -227,7 +241,15 @@ export function generateDestinationHeaders(
 
 // Same host rule as the server's teams_format_for_url.
 const TEAMS_MESSAGE_CARD_URL = /^https?:\/\/(outlook|webhook)\.office\.com(\/|$)/i;
-const SAME_NAME_CHANNELS = ["slack", "email", "discord", "pagerduty", "opsgenie", "servicenow"];
+const SAME_NAME_CHANNELS = [
+  "slack",
+  "email",
+  "discord",
+  "pagerduty",
+  "opsgenie",
+  "servicenow",
+  "telegram",
+];
 
 export function templateChannelFor(type: string, url: string): string {
   if (type === "msteams") {
@@ -265,6 +287,8 @@ export function generatePrebuiltMetadata(
       break;
     case "jira":
       return jiraMetadata(credentials);
+    case "telegram":
+      return telegramMetadata(credentials);
   }
 
   return metadata;

@@ -33,6 +33,8 @@ pub enum ChannelFormat {
     Email,
     Sns,
     Webhook,
+    // Fork (2026-12-12): the Telegram Bot API channel, which is not part of upstream.
+    Telegram,
 }
 
 impl ChannelFormat {
@@ -49,6 +51,7 @@ impl ChannelFormat {
             Self::Email => "email",
             Self::Sns => "sns",
             Self::Webhook => "webhook",
+            Self::Telegram => "telegram",
         }
     }
 
@@ -69,6 +72,7 @@ impl ChannelFormat {
             Self::Email => "email",
             Self::Sns => "sns",
             Self::Webhook => "webhook",
+            Self::Telegram => "telegram",
         }
     }
 }
@@ -100,6 +104,7 @@ pub fn derive_channel_format(dest_type: &DestinationType) -> ChannelFormat {
                     "opsgenie" => return ChannelFormat::Opsgenie,
                     "servicenow" => return ChannelFormat::ServiceNow,
                     "webhook" => return ChannelFormat::Webhook,
+                    "telegram" => return ChannelFormat::Telegram,
                     // Unknown value treated as "auto" (fall through to destination_type match)
                     _ => {}
                 }
@@ -114,6 +119,7 @@ pub fn derive_channel_format(dest_type: &DestinationType) -> ChannelFormat {
                     "pagerduty" => return ChannelFormat::PagerDuty,
                     "opsgenie" => return ChannelFormat::Opsgenie,
                     "servicenow" => return ChannelFormat::ServiceNow,
+                    "telegram" => return ChannelFormat::Telegram,
                     // "custom", "openobserve", "splunk", "elasticsearch", unknown → fall through
                     _ => {}
                 }

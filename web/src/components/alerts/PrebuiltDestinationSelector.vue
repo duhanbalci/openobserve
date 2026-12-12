@@ -207,6 +207,7 @@ function getIconName(icon: string): string {
   const iconMap: Record<string, string> = {
     slack: "chat",
     discord: "forum",
+    telegram: "send",
     msteams: "groups",
     email: "email",
     pagerduty: "warning",

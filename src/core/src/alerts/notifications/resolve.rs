@@ -46,7 +46,8 @@ use super::{context::NotificationContext, custom::scan_and_replace_var};
 pub const UNMATCHED_MARKER: &str = "–";
 
 /// Families whose renderers send the body as plain text, so escaped values would show backslashes.
-const PLAIN_TEXT_BODY_FAMILIES: [&str; 3] = ["opsgenie", "pagerduty", "servicenow"];
+// Fork (2026-12-12): Telegram escapes for HTML in its renderer, so it takes raw values too.
+const PLAIN_TEXT_BODY_FAMILIES: [&str; 4] = ["opsgenie", "pagerduty", "servicenow", "telegram"];
 
 /// What a link is for, so renderers find the system buttons without reading labels.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

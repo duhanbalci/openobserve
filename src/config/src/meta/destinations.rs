@@ -685,7 +685,8 @@ mod tests {
         let prebuilt = Destination::prebuilt_destinations();
 
         // Slack, Teams, PagerDuty, Discord, Generic Webhook, Opsgenie, ServiceNow, Jira and Email.
-        assert_eq!(prebuilt.len(), 9);
+        // Fork (2026-12-12): the catalog also ships Telegram.
+        assert_eq!(prebuilt.len(), 10);
 
         // Check that each destination has expected properties
         // Use flexible matching since names may vary between JSON config and built-in defaults

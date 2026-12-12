@@ -49,6 +49,40 @@ limitations under the License.
       </div>
     </template>
 
+    <!-- Fork (2026-12-12): Telegram fields; Telegram is not part of upstream. -->
+    <template v-if="destinationType === 'telegram'">
+      <div class="w-1/2 py-1">
+        <OFormInput
+          name="credentials.botToken"
+          data-test="telegram-bot-token-input"
+          type="password"
+          :label="t('alerts.prebuiltDestinations.telegramBotToken')"
+          required
+          :helpText="t('alerts.prebuiltDestinations.telegramBotTokenHelp')"
+          tabindex="0"
+        />
+      </div>
+      <div class="w-1/2 py-1">
+        <OFormInput
+          name="credentials.chatId"
+          data-test="telegram-chat-id-input"
+          :label="t('alerts.prebuiltDestinations.telegramChatId')"
+          required
+          :helpText="t('alerts.prebuiltDestinations.telegramChatIdHelp')"
+          tabindex="0"
+        />
+      </div>
+      <div class="w-1/2 py-1">
+        <OFormInput
+          name="credentials.threadId"
+          data-test="telegram-thread-id-input"
+          :label="t('alerts.prebuiltDestinations.telegramThreadId')"
+          :helpText="t('alerts.prebuiltDestinations.telegramThreadIdHelp')"
+          tabindex="0"
+        />
+      </div>
+    </template>
+
     <!-- MS Teams Fields -->
     <template v-if="destinationType === 'msteams'">
       <div class="w-1/2 py-1">

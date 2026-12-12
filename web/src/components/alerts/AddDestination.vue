@@ -582,6 +582,12 @@ import { detectPrebuiltType, getPrebuiltConfig } from "@/utils/prebuilt-template
 import { isValidSlackWebhookUrl } from "@/utils/prebuilt-templates/slack";
 import { jiraCredentialsFromMetadata } from "@/utils/prebuilt-templates/jira";
 import { PAGERDUTY_EU_EVENTS_URL } from "@/utils/prebuilt-templates/pagerduty";
+// Fork (2026-12-12): Telegram, which is not part of upstream.
+import {
+  TELEGRAM_CHAT_ID_KEY,
+  TELEGRAM_THREAD_ID_KEY,
+  telegramTokenFromUrl,
+} from "@/utils/prebuilt-templates/telegram";
 import { DEFAULT_SLACK_APP_NAME } from "@/utils/slackManifest";
 import PrebuiltDestinationForm from "./PrebuiltDestinationForm.vue";
 import { prebuiltDestinationDefaults } from "./PrebuiltDestinationForm.schema";
@@ -1020,6 +1026,7 @@ const getDestinationTypeIcon = (typeId: string) => {
   const iconMap: Record<string, string> = {
     slack: "chat",
     discord: "forum",
+    telegram: "send",
     msteams: "groups",
     email: "email",
     pagerduty: "warning",
@@ -1193,6 +1200,11 @@ const extractPrebuiltCredentials = (typeId: string): Record<string, any> => {
         }
       });
       if (typeId === "jira") Object.assign(credentials, jiraCredentialsFromMetadata(metadata));
+      // Fork (2026-12-12): Telegram keeps its chat and topic as bare metadata keys.
+      if (typeId === "telegram") {
+        credentials.chatId = metadata[TELEGRAM_CHAT_ID_KEY] ?? "";
+        credentials.threadId = metadata[TELEGRAM_THREAD_ID_KEY] ?? "";
+      }
     } catch (e) {
       console.error("Failed to parse destination metadata:", e);
     }
@@ -1205,6 +1217,10 @@ const extractPrebuiltCredentials = (typeId: string): Record<string, any> => {
   }
   if (typeId === "jira") {
     credentials.url = props.destination.url ?? "";
+  }
+  // Fork (2026-12-12): Telegram's bot token lives in the saved sendMessage URL.
+  if (typeId === "telegram") {
+    credentials.botToken = telegramTokenFromUrl(props.destination.url);
   }
   // For ServiceNow, instanceUrl is the base URL.
   if (typeId === "servicenow" && props.destination.url) {

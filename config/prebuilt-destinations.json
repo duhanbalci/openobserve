@@ -147,6 +147,56 @@
       }
     },
     {
+      "id": "telegram",
+      "name": "Telegram",
+      "description": "Send notifications to a Telegram chat, group or channel through a bot",
+      "type": "http",
+      "icon": "telegram-icon",
+      "popular": true,
+      "category": "messaging",
+      "endpoint": {
+        "url": "https://api.telegram.org/botYOUR_BOT_TOKEN/sendMessage",
+        "method": "POST",
+        "skip_tls_verify": false,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "output_format": "JSON",
+        "destination_type": "telegram"
+      },
+      "template": {
+        "name": "prebuilt_telegram",
+        "body": "{\n  \"chat_id\": \"{chat_id}\",\n  \"text\": \"[{alert_status}] {alert_name}\\nStream: {stream_name}\\n{alert_url}\"\n}"
+      },
+      "credential_fields": [
+        {
+          "key": "botToken",
+          "label": "Bot Token",
+          "type": "password",
+          "required": true,
+          "hint": "The token @BotFather gave for your bot"
+        },
+        {
+          "key": "chatId",
+          "label": "Chat ID",
+          "type": "text",
+          "required": true,
+          "hint": "Numeric chat id, or @channelusername for a public channel"
+        },
+        {
+          "key": "threadId",
+          "label": "Topic ID",
+          "type": "text",
+          "required": false,
+          "hint": "Topic of a forum group; leave empty otherwise"
+        }
+      ],
+      "metadata": {
+        "service": "telegram",
+        "description": "Telegram Bot API sendMessage"
+      }
+    },
+    {
       "id": "webhook",
       "name": "Generic Webhook",
       "description": "Generic webhook for any HTTP endpoint",

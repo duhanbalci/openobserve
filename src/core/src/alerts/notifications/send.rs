@@ -118,6 +118,9 @@ pub async fn send_to_destination(
     {
         return jira::send(endpoint, ctx).await;
     }
+    // Fork (2026-12-12): the shipped Telegram template is sent as the built-in card.
+    let telegram_card = render::telegram::card_for_shipped_template(org_id, dest_type, template);
+    let template = telegram_card.as_ref().unwrap_or(template);
     let is_email = matches!(dest_type, DestinationType::Email(_));
     let empty_meta = hashbrown::HashMap::new();
     let metadata: &hashbrown::HashMap<String, String> = match dest_type {

@@ -35,6 +35,8 @@ import {
   getPrebuiltTypesByCategory,
 } from "@/utils/prebuilt-templates";
 import { jiraKeepsSavedToken, jiraSetupRequest } from "@/utils/prebuilt-templates/jira";
+// Fork (2026-12-12): Telegram, which is not part of upstream.
+import { TELEGRAM_CARD_TEMPLATE, withTelegramTarget } from "@/utils/prebuilt-templates/telegram";
 
 /**
  * System Templates Architecture:
@@ -456,8 +458,11 @@ export function usePrebuiltDestinations() {
 
       const testUrl = generateDestinationUrl(type, credentials);
       const testHeaders = generateDestinationHeaders(type, credentials);
-      const testBody = template
-        ? await renderTemplateBody(template, { type, credentials })
+      // Fork (2026-12-12): the server sends Telegram's shipped template as the built-in card, so
+      // the test sends that card and not the raw shipped body.
+      const testTemplate = template || (type === "telegram" ? TELEGRAM_CARD_TEMPLATE : undefined);
+      const testBody = testTemplate
+        ? await renderTemplateBody(testTemplate, { type, credentials })
         : await generatePreview(type, credentials);
 
       // For email type, send email-specific test request to backend
@@ -547,6 +552,10 @@ export function usePrebuiltDestinations() {
       if (channel === "email") return payload.html;
       // The server renderer leaves the integration key to the destination.
       if (channel === "pagerduty") payload.routing_key = prebuilt?.credentials.integrationKey;
+      // Fork (2026-12-12): the chat and topic are the destination's, as on the server.
+      if (channel === "telegram") {
+        return JSON.stringify(withTelegramTarget(payload, prebuilt?.credentials), null, 2);
+      }
       return JSON.stringify(payload, null, 2);
     }
     return fillSampleData(String(template.body ?? ""), prebuilt?.credentials);

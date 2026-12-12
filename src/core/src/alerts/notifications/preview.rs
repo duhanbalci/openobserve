@@ -153,6 +153,8 @@ fn parse_channel(channel: &str) -> Result<ChannelFormat, PreviewError> {
         "opsgenie" => Ok(ChannelFormat::Opsgenie),
         "servicenow" => Ok(ChannelFormat::ServiceNow),
         "sns" => Ok(ChannelFormat::Sns),
+        // Fork (2026-12-12): the Telegram channel, which is not part of upstream.
+        "telegram" => Ok(ChannelFormat::Telegram),
         other => Err(PreviewError::UnknownChannel(other.to_string())),
     }
 }

@@ -17,7 +17,16 @@ import type { I18nKey, I18nText } from "@/types/i18n";
  * Prebuilt destination types
  */
 export type PrebuiltTypeId =
-  "slack" | "discord" | "msteams" | "pagerduty" | "servicenow" | "email" | "opsgenie" | "jira";
+  | "slack"
+  | "discord"
+  | "msteams"
+  | "pagerduty"
+  | "servicenow"
+  | "email"
+  | "opsgenie"
+  | "jira"
+  // Fork (2026-12-12): Telegram, which is not part of upstream.
+  | "telegram";
 
 /** A tile in the destination type picker: every prebuilt type, plus the Slack app. */
 export type DestinationTileId = PrebuiltTypeId | "slack_app";

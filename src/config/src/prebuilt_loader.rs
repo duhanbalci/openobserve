@@ -514,7 +514,8 @@ mod tests {
         );
 
         // Should have 9 destinations
-        assert_eq!(destinations.len(), 9);
+        // Fork (2026-12-12): the catalog also ships Telegram.
+        assert_eq!(destinations.len(), 10);
 
         // Check for specific destinations
         let names: Vec<&str> = destinations.iter().map(|d| d.name.as_str()).collect();
