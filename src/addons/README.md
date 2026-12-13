@@ -20,8 +20,9 @@ reopens as a regression.
 The fingerprint is written at ingestion (`ingest/src/fingerprint.rs`), on every log
 stream, with nothing to set up:
 
-- A backend log is an error when its `severity` is `Error` or `Fatal`, or when
-  it has an `exception_type` (the OpenTelemetry exception fields). The
+- A backend log is an error when its `severity` is `Error` or `Fatal`. An
+  exception logged below that (the OpenTelemetry exception fields on a
+  Warning or Information log) is one the application handled, not an issue. The
   application's own frames in `exception_stacktrace` decide the fingerprint;
   without any, the exception type and the message template do.
 - A browser error is a RUM event (`_rumdata`) with `type` `error`. Its type and

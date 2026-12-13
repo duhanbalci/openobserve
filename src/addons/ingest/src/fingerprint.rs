@@ -193,9 +193,9 @@ pub fn enrich_record(record: &mut Map<String, Value>, in_app: &InApp) {
     }
     let found = if text(record, "type") == "error" && record.contains_key("error_message") {
         browser_error(record)
-    } else if matches!(text(record, "severity"), "Error" | "Fatal")
-        || !text(record, "exception_type").is_empty()
-    {
+    // Fork (2026-12-13): the severity alone decides. An exception on a Warning or
+    // Information log is one the application handled (a retry, a reconnect).
+    } else if matches!(text(record, "severity"), "Error" | "Fatal") {
         backend_error(record, in_app)
     } else {
         return;
@@ -461,6 +461,32 @@ mod tests {
         let before = json!({"severity": "Information", "body": "Request finished"});
         let after = run(before.clone());
         assert_eq!(Value::Object(after), before);
+    }
+
+    // An exception logged below Error is one the application handled: a retried call, a
+    // reconnect. It is not an issue, whatever exception fields the log carries.
+    #[test]
+    fn a_handled_exception_logged_below_error_is_left_alone() {
+        for severity in ["Warning", "Information", "Debug"] {
+            let before = json!({
+                "severity": severity,
+                "exception_type": "NATS.Client.Core.NatsException",
+                "exception_stacktrace": STACK,
+                "body": "Reconnecting",
+            });
+            let after = run(before.clone());
+            assert_eq!(Value::Object(after), before, "{severity}");
+        }
+    }
+
+    #[test]
+    fn an_error_or_fatal_log_is_an_error_with_or_without_an_exception() {
+        for severity in ["Error", "Fatal"] {
+            let with = run(json!({"severity": severity, "exception_type": "E", "body": "x"}));
+            let without = run(json!({"severity": severity, "body": "x"}));
+            assert!(with.contains_key("error_fingerprint"), "{severity}");
+            assert!(without.contains_key("error_fingerprint"), "{severity}");
+        }
     }
 
     #[test]
