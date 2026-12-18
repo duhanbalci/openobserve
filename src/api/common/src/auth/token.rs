@@ -352,12 +352,27 @@ pub async fn token_validator(
         .unwrap_or_default()
         .trim();
     let path = openobserve_core::auth::routed_path(req_data.uri.path());
+    // A call MCP made for its client carries that client's token, issued for the MCP endpoint.
+    let mcp_path = mcp_loopback_org(req_data, path).map(|org| format!("{org}/mcp"));
+    let path = mcp_path.as_deref().unwrap_or(path);
     match addons::oidc::bearer_email(token, path).await {
         Some(email) => {
             super::validator::native_session_validator(req_data, &email, auth_info, "").await
         }
         None => Err(AuthError::Unauthorized("Unauthorized Access".to_string())),
     }
+}
+
+/// The organization of a loopback call MCP signed for exactly this method, path and credential.
+#[cfg(not(feature = "enterprise"))]
+fn mcp_loopback_org<'a>(req_data: &RequestData, path: &'a str) -> Option<&'a str> {
+    let header = |name: &str| req_data.headers.get(name).and_then(|v| v.to_str().ok());
+    let marker = header(config::utils::mcp_marker::HEADER)?;
+    let credential = header(axum::http::header::AUTHORIZATION.as_str())?;
+    let org = openobserve_core::auth::org_from_path(&path.split('/').collect::<Vec<_>>());
+    let now = config::utils::time::now_micros() / 1_000_000;
+    let method = req_data.method.as_str();
+    config::utils::mcp_marker::verify(marker, org, method, path, credential, now).map(|_| org)
 }
 
 #[cfg(test)]
