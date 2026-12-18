@@ -46,6 +46,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
         data-test="login-sso-error-banner"
       />
 
+      <!-- Fork (2026-12-18): single sign-on of the addons crate, which is not part of upstream. -->
+      <OidcSignIn />
+
       <div v-if="showSSO" class="flex justify-center">
         <OButton
           data-test="sso-login-btn"
@@ -181,10 +184,11 @@ import { makeLoginSchema, loginDefaults, type LoginForm } from "./Login.schema";
 import SignInLayout from "./SignInLayout.vue";
 import SsoCodeCheck from "./SsoCodeCheck.vue";
 import { rememberAddedSignIn } from "@/utils/ssoLink";
+import OidcSignIn from "@/addons/oidc/OidcSignIn.vue";
 
 export default defineComponent({
   name: "PageLogin",
-  components: { OButton, OBanner, OForm, OFormInput, SignInLayout, SsoCodeCheck },
+  components: { OButton, OBanner, OForm, OFormInput, SignInLayout, SsoCodeCheck, OidcSignIn },
 
   setup() {
     const store = useStore();

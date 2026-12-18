@@ -331,9 +331,15 @@ fn attach_mcp_www_authenticate(org_id: &str, mut resp: Response, bearer_sent: bo
     resp
 }
 
-/// OSS: no MCP OAuth discovery, so the 401 is returned unchanged.
+/// OSS: no MCP OAuth discovery of its own, so the 401 is returned unchanged.
+// Fork (2026-12-18): unless the OIDC addon has a provider to send the client to.
 #[cfg(not(feature = "enterprise"))]
-fn attach_mcp_www_authenticate(_org_id: &str, resp: Response, _bearer_sent: bool) -> Response {
+fn attach_mcp_www_authenticate(org_id: &str, mut resp: Response, bearer_sent: bool) -> Response {
+    if let Some(value) = addons::oidc::www_authenticate(org_id, bearer_sent)
+        && let Ok(value) = header::HeaderValue::from_str(&value)
+    {
+        resp.headers_mut().insert(header::WWW_AUTHENTICATE, value);
+    }
     resp
 }
 
@@ -1563,7 +1569,9 @@ pub fn basic_routes() -> Router {
     // Auth routes (no authentication required)
     let auth_routes = Router::new()
         .route("/login", post(users::authentication).get(users::get_auth))
-        .route("/presigned-url", get(users::get_presigned_url));
+        .route("/presigned-url", get(users::get_presigned_url))
+        // Fork (2026-12-18): single sign-on of the addons crate, which is not part of upstream.
+        .merge(addons::auth_routes());
     router = router.nest("/auth", auth_routes);
 
     let node_routes = node_routes()

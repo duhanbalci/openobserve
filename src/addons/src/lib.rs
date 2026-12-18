@@ -14,14 +14,16 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 //! Features this fork adds on top of OpenObserve. Each feature is one module that owns its
-//! tables, background work and HTTP routes, so upstream files only call [`init`] and
-//! [`routes`].
+//! tables, background work and HTTP routes, so upstream files only call [`init`], [`routes`]
+//! and [`auth_routes`], and the three places that hand a request to [`oidc`].
 
 pub mod issues;
+pub mod oidc;
 
 /// Creates the addon tables and starts the background work. Runs on every start, after the
 /// meta store is migrated and the stream schema cache is filled.
 pub async fn init() -> anyhow::Result<()> {
+    oidc::init()?;
     issues::store::init_tables().await?;
     issues::scan::run();
     issues::notify::run();
@@ -31,6 +33,11 @@ pub async fn init() -> anyhow::Result<()> {
 /// Routes under `/api`, written without that prefix: `/{org_id}/addons/...`.
 pub fn routes() -> axum::Router {
     issues::http::routes()
+}
+
+/// Routes under `/auth`, written without that prefix and reached without a session.
+pub fn auth_routes() -> axum::Router {
+    oidc::routes()
 }
 
 /// Adds the addon routes to the OpenAPI document the MCP server builds its tools from.

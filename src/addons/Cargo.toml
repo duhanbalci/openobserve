@@ -12,15 +12,27 @@ path = "src/lib.rs"
 addons-ingest.workspace = true
 anyhow.workspace = true
 axum.workspace = true
+axum-extra.workspace = true
+base64.workspace = true
 chrono.workspace = true
+common.workspace = true
 config.workspace = true
 db.workspace = true
+hmac.workspace = true
 infra.workspace = true
+jsonwebtoken.workspace = true
 log.workspace = true
 openobserve-core.workspace = true
+reqwest.workspace = true
 sea-orm.workspace = true
 search_service.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+time.workspace = true
 tokio.workspace = true
+url.workspace = true
 utoipa.workspace = true
+
+[dev-dependencies]
+aws-lc-rs = "1"

@@ -827,7 +827,15 @@ pub async fn oauth_protected_resource_metadata(Path(resource_path): Path<String>
     responses((status = 404, description = "Not Found - enterprise only", content_type = "application/json")),
     extensions(("x-o2-mcp" = json!({"enabled": false})))
 )]
-pub async fn oauth_protected_resource_metadata(Path(_resource_path): Path<String>) -> Response {
+pub async fn oauth_protected_resource_metadata(Path(resource_path): Path<String>) -> Response {
+    // Fork (2026-12-18): the OIDC addon's provider, when one is set, is the authorization server.
+    if let Some(metadata) = addons::oidc::protected_resource_metadata(&resource_path) {
+        return Response::builder()
+            .status(StatusCode::OK)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(metadata.to_string()))
+            .unwrap();
+    }
     Response::builder()
         .status(StatusCode::NOT_FOUND)
         .header(header::CONTENT_TYPE, "application/json")

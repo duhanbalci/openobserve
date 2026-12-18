@@ -339,12 +339,25 @@ async fn token_validator_with(
     }
 }
 
+// Fork (2026-12-18): a bearer of the OIDC addon's provider acts as the account it names, under
+// the checks of that account's own session.
 #[cfg(not(feature = "enterprise"))]
 pub async fn token_validator(
-    _req_data: &RequestData,
-    _token: &AuthExtractor,
+    req_data: &RequestData,
+    auth_info: &AuthExtractor,
 ) -> Result<AuthValidationResult, AuthError> {
-    Err(AuthError::Unauthorized("Not Supported".to_string()))
+    let token = auth_info
+        .auth
+        .strip_prefix("Bearer")
+        .unwrap_or_default()
+        .trim();
+    let path = openobserve_core::auth::routed_path(req_data.uri.path());
+    match addons::oidc::bearer_email(token, path).await {
+        Some(email) => {
+            super::validator::native_session_validator(req_data, &email, auth_info, "").await
+        }
+        None => Err(AuthError::Unauthorized("Unauthorized Access".to_string())),
+    }
 }
 
 #[cfg(test)]

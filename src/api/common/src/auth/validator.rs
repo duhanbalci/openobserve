@@ -298,7 +298,7 @@ pub async fn validate_native_session(
     user_route_response(user, user_id, path)
 }
 
-async fn native_session_validator(
+pub(super) async fn native_session_validator(
     req_data: &RequestData,
     user_id: &str,
     auth_info: &AuthExtractor,

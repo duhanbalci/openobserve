@@ -24,18 +24,28 @@ version = "0.1.0"
 dependencies = [
  "addons-ingest",
  "anyhow",
+ "aws-lc-rs",
  "axum",
+ "axum-extra",
+ "base64 0.22.1",
  "chrono",
+ "common",
  "config",
  "db",
+ "hmac 0.12.1",
  "infra",
+ "jsonwebtoken",
  "log",
  "openobserve-core",
+ "reqwest 0.13.4",
  "sea-orm",
  "search_service",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "time",
  "tokio",
+ "url",
  "utoipa",
 ]
 
@@ -8041,6 +8051,7 @@ dependencies = [
 name = "openobserve-api-common"
 version = "0.1.0"
 dependencies = [
+ "addons",
  "anyhow",
  "audit",
  "axum",

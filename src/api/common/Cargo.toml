@@ -30,6 +30,7 @@ cloud = [
 ]
 
 [dependencies]
+addons.workspace = true
 anyhow.workspace = true
 audit = { workspace = true, optional = true }
 axum.workspace = true
