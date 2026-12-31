@@ -800,11 +800,13 @@ mod tests {
             ingest(0, org, Bytes::from(warm), user.clone())
                 .await
                 .unwrap();
+            // Fork: fingerprinting reads JSON records, which rules the columnar plan out.
             #[cfg(not(feature = "enterprise"))]
-            assert!(
+            assert_eq!(
                 super::super::ingest::plan_bulk_columnar(org, &allowed, (0, i64::MAX))
                     .await
-                    .is_some()
+                    .is_some(),
+                !addons_ingest::fingerprint::READS_JSON_RECORDS
             );
             let rejected_action = |action: &str, id: &str| match case {
                 "invalid" => json::json!({action: {"_index": "_", "_id": id}}),

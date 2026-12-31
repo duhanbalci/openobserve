@@ -2407,6 +2407,7 @@ mod tests {
     // regression: a pipeline enabled between a `_bulk` plan and its ingest reached only the
     // fallback rows
     #[tokio::test]
+    #[ignore = "Fork: fingerprinting reads JSON records, so no request takes the columnar path"]
     async fn test_bulk_batch_keeps_the_snapshot_it_was_planned_under() {
         let stream = StreamParams::new(
             "bulk_snapshot_org",

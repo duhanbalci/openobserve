@@ -1755,6 +1755,8 @@ describe("MainLayout — rail source", () => {
         "window",
         "shield-alert-outline",
         "target",
+        // Fork: the addons Issues page.
+        "bug-report",
         "data-plus-line",
         "manage-accounts",
         "settings",

@@ -808,7 +808,8 @@ mod tests {
         );
         assert_eq!(
             dropped_kinds(&[], &[Anomaly]),
-            vec![Alert, Incident, Synthetics, Downtime, OnCall]
+            // Fork: `Issue` is the addons crate's kind.
+            vec![Alert, Incident, Synthetics, Downtime, OnCall, Issue]
         );
         assert!(dropped_kinds(&[Incident], &[Incident, Anomaly]).is_empty());
     }
