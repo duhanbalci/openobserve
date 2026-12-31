@@ -33,7 +33,7 @@ vi.mock("../dashboards/PanelSchemaRenderer.vue", () => ({
       "searchType",
       "is_ui_histogram",
     ],
-    emits: ["result-metadata-update", "series-data-update"],
+    emits: ["result-metadata-update", "series-data-update", "error"],
   },
 }));
 
@@ -51,6 +51,15 @@ vi.mock("@/services/search", async (importOriginal) => {
     },
   });
 });
+
+const getStreamMock = vi.hoisted(() => vi.fn());
+beforeEach(() => {
+  getStreamMock.mockReset();
+  getStreamMock.mockResolvedValue({});
+});
+vi.mock("@/composables/useStreams", () => ({
+  default: () => ({ getStream: getStreamMock }),
+}));
 
 // Imported after the mock above so it resolves to the mocked module.
 import searchService from "@/services/search";
@@ -2805,5 +2814,159 @@ describe("PreviewAlert - schema fetch failure logging", () => {
     const { warn, err } = await failSchema({ response: { status: 500 } });
     expect(err).toHaveBeenCalledWith("Failed to fetch query schema:", expect.anything());
     expect(warn).not.toHaveBeenCalledWith("Failed to fetch query schema:", expect.anything());
+  });
+});
+
+// A verdict describes one query: the old one's must not sit next to an edited or failing query.
+describe("PreviewAlert - verdict belongs to the current query", () => {
+  const QUERY = "SELECT count(*) AS c FROM \"default\" WHERE level = 'error'";
+  const mountSql = async () => {
+    const w = await mountComp({
+      query: QUERY,
+      selectedTab: "sql",
+      formData: {
+        ...baseFormData(),
+        is_real_time: false,
+        trigger_condition: { period: 10, threshold: 3, operator: ">=" },
+      },
+    });
+    await flushPromises();
+    await emitResultMetadata(w, [[{ total: 12, is_partial: false }]]);
+    expect(w.vm.evaluationStatus?.wouldTrigger).toBe(true);
+    return w;
+  };
+  const emitPanelError = async (w: VueWrapper<any>, message: string) => {
+    w.findComponent({ name: "PanelSchemaRenderer" }).vm.$emit("error", { message, code: "" });
+    await nextTick();
+  };
+
+  afterEach(() => vi.clearAllMocks());
+
+  it("withdraws the verdict as soon as the query text changes", async () => {
+    const w = await mountSql();
+
+    await w.setProps({ query: "SELECT FROM WHERE oops" });
+
+    expect(w.vm.evaluationStatus).toBeNull();
+    w.unmount();
+  });
+
+  it("ignores a result the chart still produces for the old query", async () => {
+    const w = await mountSql();
+    await w.setProps({ query: "SELECT FROM WHERE oops" });
+
+    await emitResultMetadata(w, [[{ total: 12, is_partial: false }]]);
+    expect(w.vm.evaluationStatus).toBeNull();
+
+    w.vm.refreshData();
+    await flushPromises();
+    await emitResultMetadata(w, [[{ total: 1, is_partial: false }]]);
+    expect(w.vm.evaluationStatus?.wouldTrigger).toBe(false);
+    w.unmount();
+  });
+
+  it("ignores an old-query result that lands while the new chart is still being built", async () => {
+    const w = await mountSql();
+    let resolveSchema!: (value: unknown) => void;
+    vi.mocked(searchService.result_schema).mockImplementationOnce(
+      () => new Promise((resolve) => (resolveSchema = resolve)) as any,
+    );
+    await w.setProps({ query: "SELECT count(*) AS c FROM \"default\" WHERE level = 'warn'" });
+
+    w.vm.refreshData();
+    await flushPromises();
+    await emitResultMetadata(w, [[{ total: 12, is_partial: false }]]);
+    expect(w.vm.evaluationStatus).toBeNull();
+
+    resolveSchema({ data: { group_by: [], projections: [], timeseries_field: null } });
+    await flushPromises();
+    await emitResultMetadata(w, [[{ total: 1, is_partial: false }]]);
+    expect(w.vm.evaluationStatus?.wouldTrigger).toBe(false);
+    w.unmount();
+  });
+
+  it("reports a failed query instead of a verdict, until a query runs cleanly", async () => {
+    const w = await mountSql();
+
+    await emitPanelError(w, "Search stream not found: where");
+    expect(w.vm.evaluationStatus).toBeNull();
+    expect(w.vm.queryFailed).toBe(true);
+
+    await emitPanelError(w, "");
+    expect(w.vm.queryFailed).toBe(false);
+    w.unmount();
+  });
+
+  it("ignores a failure the old query reports after the text changed", async () => {
+    const w = await mountSql();
+    await w.setProps({ query: "SELECT count(*) AS c FROM \"default\" WHERE level = 'warn'" });
+
+    await emitPanelError(w, "Search stream not found: where");
+    expect(w.vm.queryFailed).toBe(false);
+
+    w.vm.refreshData();
+    await flushPromises();
+    await emitResultMetadata(w, [[{ total: 1, is_partial: false }]]);
+    expect(w.vm.queryFailed).toBe(false);
+    expect(w.vm.evaluationStatus?.wouldTrigger).toBe(false);
+    w.unmount();
+  });
+});
+
+describe("PreviewAlert metric unit", () => {
+  const mountMetric = async (name: string, selectedTab = "promql") => {
+    const w = await mountComp({
+      selectedTab,
+      query: "up",
+      formData: { ...baseFormData(), stream_name: name, stream_type: "metrics" },
+    });
+    // The chart is cloned before the stream lookup resolves; the unit must still reach it.
+    w.vm.refreshData();
+    await flushPromises();
+    await nextTick();
+    return w;
+  };
+  const rendered = (w: VueWrapper<any>) =>
+    w.findComponent({ name: "PanelSchemaRenderer" }).props("panelSchema").config;
+
+  it("charts a gauge in its declared unit", async () => {
+    getStreamMock.mockResolvedValue({ metrics_meta: { unit: "By", metric_type: "gauge" } });
+    const cfg = rendered(await mountMetric("mem_used"));
+    expect(cfg.unit).toBe("bytes");
+  });
+
+  it("charts a counter as a rate, not the raw unit", async () => {
+    getStreamMock.mockResolvedValue({ metrics_meta: { unit: "By", metric_type: "counter" } });
+    const cfg = rendered(await mountMetric("net_sent_total"));
+    expect(cfg.unit).toBe("bps");
+  });
+
+  it("passes an unknown declared unit through as a custom unit", async () => {
+    getStreamMock.mockResolvedValue({ metrics_meta: { unit: "{request}", metric_type: "gauge" } });
+    const cfg = rendered(await mountMetric("queue_depth"));
+    expect(cfg.unit).toBe("custom");
+    expect(cfg.unit_custom).toBe("{request}");
+  });
+
+  it("keeps numbers outside a PromQL metrics preview", async () => {
+    getStreamMock.mockResolvedValue({ metrics_meta: { unit: "By", metric_type: "gauge" } });
+    expect(rendered(await mountMetric("mem_used", "custom")).unit).toBe("numbers");
+    getStreamMock.mockClear();
+    const logs = await mountComp({ query: "up" });
+    logs.vm.refreshData();
+    await flushPromises();
+    expect(rendered(logs).unit).toBe("numbers");
+    expect(getStreamMock).not.toHaveBeenCalled();
+  });
+
+  it("updates the chart when the stream changes", async () => {
+    getStreamMock.mockResolvedValue({ metrics_meta: { unit: "By", metric_type: "gauge" } });
+    const w = await mountMetric("mem_used");
+    getStreamMock.mockResolvedValue({ metrics_meta: { unit: "s", metric_type: "gauge" } });
+    await w.setProps({
+      formData: { ...baseFormData(), stream_name: "latency", stream_type: "metrics" },
+    });
+    await flushPromises();
+    expect(rendered(w).unit).toBe("seconds");
   });
 });

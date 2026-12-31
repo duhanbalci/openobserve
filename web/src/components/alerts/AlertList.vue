@@ -369,7 +369,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                       class="text-text-secondary text-xs whitespace-nowrap"
                       :data-test="`alert-list-child-count-${row.alert_id}`"
                     >
-                      {{ t("alerts.composite.childrenCount", { count: row.child_count }) }}
+                      {{ t("alerts.composite.subAlertCount", { count: row.child_count }) }}
                     </span>
                   </template>
                   <span
@@ -1586,6 +1586,7 @@ import type { OTableColumnDef } from "@/lib/core/Table/OTable.types";
 import { toast } from "@/lib/feedback/Toast/useToast";
 import { forbiddenState, type ForbiddenState } from "@/utils/featureGate";
 import { useFeatureLock, useLicenseLock } from "@/composables/useFeatureLock";
+import { useLockedAffordance } from "@/composables/useLockedAffordance";
 import { announcePolite } from "@/lib/feedback/RegionStatus/announcer";
 import { useShortcuts } from "@/lib/vue-shortcut-manager";
 import { focusSearchInput, isInputFocused } from "@/utils/keyboardShortcuts";
@@ -1943,11 +1944,13 @@ export default defineComponent({
     );
     const { locked: anomalyLicenseLocked, lockedReason: anomalyLockedReason } =
       useLicenseLock("anomaly_detection");
+    const anomalyEditionAccess = useLockedAffordance("anomalyDetection");
     const anomalyDetectionTabVisible = computed(
       () =>
-        !anomalyDetectionEntitled.value ||
-        store.state.zoConfig.anomaly_detection_enabled === true ||
-        anomalyLicenseLocked.value,
+        anomalyEditionAccess.value.visible &&
+        (!anomalyDetectionEntitled.value ||
+          store.state.zoConfig.anomaly_detection_enabled === true ||
+          anomalyLicenseLocked.value),
     );
     const isAnomalyDetectionEnabled = computed(
       () =>

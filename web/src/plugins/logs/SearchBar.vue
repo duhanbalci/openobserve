@@ -40,9 +40,14 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                 size="sm-toolbar"
                 variant="outline"
                 icon-right="arrow-drop-down"
+                :aria-label="currentToggleOption.label"
               >
                 <OIcon :name="currentToggleOption.icon" size="sm" class="shrink-0" />
-                {{ currentToggleOption.label }}
+                <OTooltip
+                  v-if="toolbarToggleDropdownIconOnly"
+                  :content="currentToggleOption.label"
+                />
+                <template v-else>{{ currentToggleOption.label }}</template>
               </OButton>
             </template>
             <ODropdownItem
@@ -127,6 +132,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
             </OToggleGroupItem>
 
             <OToggleGroupItem
+              v-if="patternsAccess.visible"
               data-test="logs-patterns-toggle"
               :aria-label="t('search.showPatternsLabel')"
               value="patterns"
@@ -622,7 +628,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                   <OIcon name="history" size="sm" />
                 </span>
               </template>
-              {{ t("search.usageCostHistory") }}
+              {{ t("search.searchHistory") }}
             </ODropdownItem>
           </ODropdownGroup>
 
@@ -708,7 +714,10 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
           <ODropdownSeparator />
 
-          <ODropdownGroup :label="t('search.menuGroupSchedule')">
+          <ODropdownGroup
+            v-if="scheduledSearchAccess.visible"
+            :label="t('search.menuGroupSchedule')"
+          >
             <template v-if="!scheduledSearchAccess.allowed" #label-action>
               <OIcon
                 name="lock"
@@ -766,7 +775,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
             </ODropdownItem>
           </ODropdownGroup>
 
-          <ODropdownSeparator />
+          <ODropdownSeparator v-if="scheduledSearchAccess.visible" />
 
           <!-- Alert creation is shared platform machinery: this page contributes
                its search state through a pure adapter and CreateAlertAction owns
@@ -861,7 +870,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
           <OSwitch
             v-model="searchObj.meta.showTransformEditor"
             :aria-label="t('search.functionEditorLabel')"
-            :size="toolbarToggleIconOnly ? 'sm' : 'md'"
+            size="md"
             @click.stop
           />
           <span class="text-accent shrink-0 font-mono text-sm font-bold italic">fx</span>
@@ -980,7 +989,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                   :title="t('search.cancel')"
                   variant="ghost"
                   size="sm-toolbar"
-                  class="bg-cancel-query-bg! text-button-primary-foreground! rounded-s-default! min-w-[5.875rem] rounded-e-none! [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
+                  class="bg-cancel-query-bg! text-cancel-query-foreground! rounded-s-default! min-w-[5.875rem] rounded-e-none! [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
                   @click="cancelVisualizeQueries"
                   >{{ t("search.cancel") }}</OButton
                 >
@@ -1016,7 +1025,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                       data-test="logs-search-bar-refresh-cache-dropdown-trigger"
                       :class="[
                         config.isEnterprise == 'true' && visualizeSearchRequestTraceIds.length
-                          ? 'bg-cancel-query-bg! text-button-primary-foreground!'
+                          ? 'bg-cancel-query-bg! text-cancel-query-foreground!'
                           : visualizeRunPending
                             ? 'border-s-0'
                             : [
@@ -1051,7 +1060,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                   variant="ghost"
                   :title="t('search.cancel')"
                   size="sm-toolbar"
-                  class="bg-cancel-query-bg! text-button-primary-foreground! rounded-s-default! min-w-[5.875rem] rounded-e-none! [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
+                  class="bg-cancel-query-bg! text-cancel-query-foreground! rounded-s-default! min-w-[5.875rem] rounded-e-none! [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
                   @click="cancelVisualizeQueries"
                   >{{ t("search.cancel") }}</OButton
                 >
@@ -1088,7 +1097,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                       data-test="logs-search-bar-refresh-cache-dropdown-trigger"
                       :class="[
                         config.isEnterprise == 'true' && visualizeSearchRequestTraceIds.length
-                          ? 'bg-cancel-query-bg! text-button-primary-foreground!'
+                          ? 'bg-cancel-query-bg! text-cancel-query-foreground!'
                           : visualizeRunPending
                             ? 'border-s-0'
                             : [
@@ -1125,7 +1134,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                 variant="ghost"
                 :title="t('search.cancel')"
                 size="sm-toolbar"
-                class="bg-cancel-query-bg! text-button-primary-foreground! rounded-default min-w-[5.875rem] [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
+                class="bg-cancel-query-bg! text-cancel-query-foreground! rounded-default min-w-[5.875rem] [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
                 @click="autoRun.engine.cancelGeneration(null, { cause: 'user' })"
                 >{{ t("search.cancel") }}</OButton
               >
@@ -1136,7 +1145,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                 variant="primary"
                 :title="t('search.cancel')"
                 size="sm-toolbar"
-                class="bg-cancel-query-bg! text-button-primary-foreground! rounded-s-default! min-w-[5.875rem] rounded-e-none! [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
+                class="bg-cancel-query-bg! text-cancel-query-foreground! rounded-s-default! min-w-[5.875rem] rounded-e-none! [transition:box-shadow_0.3s_ease,opacity_0.2s_ease]"
                 @click="cancelRun"
                 >{{ t("search.cancel") }}</OButton
               >
@@ -1198,7 +1207,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                     data-test="logs-search-bar-refresh-cache-dropdown-trigger"
                     :class="[
                       isRunQueryCancelShown
-                        ? 'bg-cancel-query-bg! text-button-primary-foreground!'
+                        ? 'bg-cancel-query-bg! text-cancel-query-foreground!'
                         : !showRunQueryPending
                           ? [
                               runButtonTone,
@@ -1917,7 +1926,7 @@ import useNotifications from "@/composables/useNotifications";
 import histogram_svg from "../../assets/images/common/histogram_image.svg";
 import { allSelectionFieldsHaveAlias } from "@/utils/query/visualizationUtils";
 import { quoteSqlIdentifierIfNeeded } from "@/utils/query/sqlIdentifiers";
-import { isExplainQuery, isSqlQuery } from "@/utils/query/sqlUtils";
+import { isExplainQuery } from "@/utils/query/sqlUtils";
 import {
   applyDownloadRange,
   downloadRangeWindow,
@@ -1925,7 +1934,11 @@ import {
   sqlLimitOf,
 } from "@/utils/logs/downloadRange";
 import { isSchemaBackedField } from "@/utils/logs/interestingFields";
-import { appendConjunct, looksLikeSqlStatement } from "@/utils/query/freeTextFilter";
+import {
+  appendConjunct,
+  looksLikeSqlStatement,
+  staysSqlStatement,
+} from "@/utils/query/freeTextFilter";
 import { buildFilterContext, isFilterHeld } from "@/composables/useLogs/freeTextSearch";
 import { useFreeTextPreview } from "@/composables/useLogs/useFreeTextPreview";
 import { useSqlEditorDiagnostics } from "@/composables/useSqlEditorDiagnostics";
@@ -2203,13 +2216,11 @@ export default defineComponent({
       () => !!searchObj.data.stream.streamType && searchObj.data.stream.streamType !== "logs",
     );
 
-    // Log-pattern mining ("Patterns" toggle) — shown locked (not hidden) in
-    // builds that don't unlock it, with the shared nav/settings tooltip.
+    // Log-pattern mining ("Patterns" toggle).
     const patternsAccess = computed(() =>
       checkFeatureAccess("logPatterns", buildFeatureGateContext(store.state.zoConfig)),
     );
-    // Scheduled Search menu — shown locked (not hidden) in builds that don't
-    // unlock it, same treatment as the Patterns toggle above.
+    // Scheduled Search menu group.
     const scheduledSearchAccess = computed(() =>
       checkFeatureAccess("scheduledSearch", buildFeatureGateContext(store.state.zoConfig)),
     );
@@ -2406,7 +2417,9 @@ export default defineComponent({
     );
     // Mirrors QueryEditor's floating AI button; the builder shows its own copy in the same corner slot.
     const aiButtonShown = computed(
-      () => !aiAccess.value.allowed || Boolean(store.state.zoConfig.ai_enabled),
+      () =>
+        aiAccess.value.visible &&
+        (!aiAccess.value.allowed || Boolean(store.state.zoConfig.ai_enabled)),
     );
     const aiButtonRight = computed(() =>
       searchObj.meta.showTransformEditor ? "0.25rem" : "2.375rem",
@@ -2500,8 +2513,11 @@ export default defineComponent({
 
     // Escape in the list hands focus back to the editor, and that focus must not reopen the list.
     let recentFocusDismissed = false;
+    // Set by any Escape close; clearing the editor must not reopen what the user just dismissed.
+    let recentEscaped = false;
     const dismissRecentFocus = () => {
       recentFocusDismissed = true;
+      recentEscaped = true;
       focusEditor();
     };
 
@@ -2756,6 +2772,10 @@ export default defineComponent({
     );
     const toolbarMoveResetToMenu = computed(() => availableLeftWidth.value < 288);
     const toolbarToggleAsDropdown = computed(() => availableLeftWidth.value < 216);
+    const toolbarToggleDropdownIconOnly = computed(
+      () =>
+        availableLeftWidth.value < TOGGLE_DROPDOWN_WIDTH + TOOLBAR_GAP + MORE_BUTTON_WIDTH.value,
+    );
 
     // Width consumed by the always-present left content (toggle group in its
     // current collapse state, reset) plus the reserved More button.
@@ -3101,7 +3121,7 @@ export default defineComponent({
       // removed the SELECT/WITH prefix). Set sqlModeEditTransition so the
       // Index.vue watcher preserves the remaining filter expression instead of
       // clearing the editor.
-      if (value.trim() !== "" && searchObj.meta.sqlMode === true && !isSqlQuery(value)) {
+      if (value.trim() !== "" && searchObj.meta.sqlMode === true && !staysSqlStatement(value)) {
         searchObj.meta.sqlModeEditTransition = true;
         searchObj.meta.sqlMode = false;
         searchObj.data.filterErrMsg = "";
@@ -4741,6 +4761,8 @@ export default defineComponent({
     const handleQuickMode = () => {
       searchObj.meta.quickMode = !searchObj.meta.quickMode;
       emit("handleQuickModeChange");
+      // The shown rows were fetched with the other field list, so they stay stale until a run.
+      autoRun.request("filter");
     };
 
     const toggleLiveMode = () => {
@@ -4772,7 +4794,9 @@ export default defineComponent({
       recentFocusOpen.value = recentsOpenAfterEdit(
         recentFocusOpen.value,
         recentSearchesEnabled.value && isBlank,
+        recentEscaped,
       );
+      recentEscaped = false;
     };
 
     useLogsHistoryRecorder();
@@ -4812,6 +4836,7 @@ export default defineComponent({
       if (!recentFocusOpen.value) return;
       // In full-screen the first Esc only closes the list; the editor's own Esc would also collapse it.
       if (isFocused.value && e.key === "Escape") {
+        recentEscaped = true;
         recentFocusOpen.value = false;
         e.preventDefault();
         e.stopPropagation();
@@ -4821,7 +4846,10 @@ export default defineComponent({
       routeEditorKeyToRecents(
         e,
         recentFocusRef.value,
-        () => (recentFocusOpen.value = false),
+        () => {
+          recentEscaped = true;
+          recentFocusOpen.value = false;
+        },
         !text.trim(),
       );
     };
@@ -5685,6 +5713,7 @@ export default defineComponent({
       toolbarToggleIconOnly,
       toolbarMoveResetToMenu,
       toolbarToggleAsDropdown,
+      toolbarToggleDropdownIconOnly,
       isPinned,
       togglePin,
       pinSyntaxGuideIconOnly,
@@ -5753,7 +5782,7 @@ export default defineComponent({
             }
 
             // Replace an existing condition for this field, or append if none.
-            // Append mode (SearchResult include/exclude) skips the replace so values AND together.
+            // Append mode (a row's Include / Exclude the field's picks cannot take) skips the replace.
             const appendOnlySQL = this.searchObj.data.stream.addToFilterMode === "append";
             const fieldNameSQL = appendOnlySQL ? null : getFieldFromExpression(filter);
             const replaced = fieldNameSQL

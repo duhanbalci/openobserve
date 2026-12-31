@@ -38,6 +38,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
         :is_ui_histogram="shouldUseHistogram"
         @result-metadata-update="handleChartDataUpdate"
         @series-data-update="handleSeriesDataUpdate"
+        @error="onPanelError"
       />
     </div>
   </div>
@@ -69,6 +70,12 @@ import { promRulePreviewQuery } from "@/services/alerts.queries";
 import { queryClient } from "@/composables/query/queryClient";
 import { b64EncodeUnicode, smartDecodeVrlFunction } from "@/utils/zincutils";
 import OIcon from "@/lib/core/Icon/OIcon.vue";
+import useStreams from "@/composables/useStreams";
+import {
+  CARD_KIND,
+  getMetricDefaults,
+  normalizeDeclaredUnit,
+} from "@/utils/metrics/metricDefaults";
 
 let dashboardPanelData: any = null;
 
@@ -166,6 +173,7 @@ onBeforeMount(() => {
   dashboardPanelData.data.queries[0].fields.stream = props.formData.stream_name;
   dashboardPanelData.data.queries[0].fields.stream_type = props.formData.stream_type;
   dashboardPanelData.data.queries[0].customQuery = true;
+  void applyMetricUnit();
 });
 
 const chartPanelRef = ref(null);
@@ -176,9 +184,54 @@ const evaluationStatus = ref<{
   wouldTrigger: boolean;
   reason: string;
 } | null>(null);
+const queryFailed = ref(false);
+// The query text moved on since the chart was built, so its results describe a query the form no longer holds.
+let chartIsStale = false;
 const { t } = useI18nTyped();
 
 const store = useStore();
+
+const { getStream } = useStreams(t);
+
+// A metrics stream declares its unit in metrics_meta; only a PromQL preview charts it as declared
+// (rates and counts are derived by getMetricDefaults), everything else keeps plain numbers.
+const applyMetricUnit = async () => {
+  const { stream_name: name, stream_type: type } = props.formData;
+  const tab = props.selectedTab;
+  let unit = "numbers";
+  let unitCustom: string | null = null;
+  if (type === "metrics" && name && tab === "promql") {
+    const stream = await getStream(name, type, false).catch(() => null);
+    if (
+      props.formData.stream_name !== name ||
+      props.formData.stream_type !== type ||
+      props.selectedTab !== tab
+    )
+      return;
+    const meta = stream?.metrics_meta;
+    const defaults = getMetricDefaults(name, meta?.metric_type, meta?.unit);
+    ({ o2Unit: unit, o2UnitCustom: unitCustom } = defaults);
+    const raw = typeof meta?.unit === "string" ? meta.unit.trim() : "";
+    if (raw && !normalizeDeclaredUnit(raw) && defaults.cardKind !== CARD_KIND.COUNTER_RATE) {
+      unit = "custom";
+      unitCustom = raw;
+    }
+  }
+  const config = dashboardPanelData.data.config;
+  config.unit = unit;
+  config.unit_custom = unitCustom;
+  // chartData is a clone taken earlier, so it needs the unit too.
+  const current = chartData.value as { config?: Record<string, unknown> };
+  if (current.config)
+    chartData.value = {
+      ...current,
+      config: { ...current.config, unit, unit_custom: unitCustom },
+    };
+};
+watch(
+  () => [props.formData.stream_name, props.formData.stream_type, props.selectedTab],
+  () => void applyMetricUnit(),
+);
 
 // Computed property to determine if histogram should be used
 // For SQL/custom with aggregations (GROUP BY), we should use histogram
@@ -569,6 +622,7 @@ const handleChartDataUpdate = (resultMetaData: any) => {
     console.warn("[PreviewAlert] No trigger_condition found, skipping evaluation");
     return;
   }
+  if (chartIsStale) return;
 
   // PromQL is evaluated in handleSeriesDataUpdate — the only handler that sees
   // sample VALUES. PromQL `resultMetaData` carries query metadata only
@@ -1209,6 +1263,7 @@ const evaluatePromqlSeries = (dataSeries: any[]) => {
 const handleSeriesDataUpdate = (seriesData: any) => {
   if (!props.formData.trigger_condition) return;
   if (props.selectedTab !== "promql") return;
+  if (chartIsStale) return;
 
   try {
     // PanelSchemaRenderer only ever emits panelData, i.e. the converted ECharts
@@ -1512,6 +1567,26 @@ const refreshFromProps = () => {
 // Typing a query fires this on every keystroke; each refresh is a result_schema call.
 const debouncedRefreshFromProps = debounce(refreshFromProps, 800);
 
+// A verdict or failure describes the query that ran, not text the user has since changed.
+const withdrawVerdict = () => {
+  evaluationStatus.value = null;
+  queryFailed.value = false;
+  chartIsStale = true;
+};
+
+// Every path that builds the chart assigns chartData from the current query, so its results count again.
+watch(chartData, () => (chartIsStale = false), { flush: "sync" });
+
+// Each run first reports an empty message, which clears the previous run's failure. A superseded
+// query's report leaves the current state alone.
+const onPanelError = (detail: { message?: string } | null) => {
+  const message = detail?.message;
+  if (!chartIsStale) {
+    queryFailed.value = !!message;
+    if (message) evaluationStatus.value = null;
+  }
+};
+
 // Watch for changes to props and refresh chart data automatically
 watch(
   () => [
@@ -1528,6 +1603,7 @@ watch(
   ],
   (next, prev) => {
     if (next[0] !== prev?.[0]) {
+      withdrawVerdict();
       debouncedRefreshFromProps();
       return;
     }
@@ -1570,5 +1646,5 @@ const refreshDataFromParent = () => {
   refreshData();
 };
 
-defineExpose({ refreshData: refreshDataFromParent, resizeChart, evaluationStatus });
+defineExpose({ refreshData: refreshDataFromParent, resizeChart, evaluationStatus, queryFailed });
 </script>

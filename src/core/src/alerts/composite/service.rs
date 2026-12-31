@@ -31,7 +31,7 @@ use o2_openfga::{
 use sea_orm::{ActiveValue::Set, DatabaseConnection, EntityTrait};
 use svix_ksuid::{Ksuid, KsuidLike as _};
 
-use crate::alerts::composite_graph_lock;
+use crate::alerts::{alert::folder_ownership, composite_graph_lock};
 #[cfg(feature = "enterprise")]
 use crate::auth::check_permissions;
 
@@ -254,6 +254,7 @@ pub async fn move_composite(
     #[cfg(feature = "enterprise")]
     if get_openfga_config().enabled {
         set_parent_relation(
+            org,
             id,
             &get_ofga_type("alerts"),
             folder_id,
@@ -261,6 +262,7 @@ pub async fn move_composite(
         )
         .await;
         remove_parent_relation(
+            org,
             id,
             &get_ofga_type("alerts"),
             _src_folder_id,
@@ -321,9 +323,16 @@ async fn persist(
     if request.pending_period_sec < 0 {
         return Err(CompositeServiceError::NegativePendingPeriod);
     }
+    let saved_template = match request.id.as_deref().filter(|_| update) {
+        Some(id) => get_composite(&request.org, id)
+            .await?
+            .and_then(|saved| saved.definition.template),
+        None => None,
+    };
     crate::alerts::alert::validate_template_and_destinations(
         &request.org,
         request.template.as_deref(),
+        saved_template.as_deref(),
         &request.destinations,
     )
     .await
@@ -362,11 +371,7 @@ async fn persist(
     set_ownership(
         &definition.org,
         "alerts",
-        Authz {
-            obj_id: definition.id.clone(),
-            parent_type: "alert_folders".to_owned(),
-            parent: definition.folder_id.clone(),
-        },
+        folder_ownership(&definition.id, &definition.folder_id),
     )
     .await;
 
@@ -724,8 +729,12 @@ pub async fn delete_composite(org: &str, id: &str) -> Result<(), CompositeServic
             alert_composites::list_parents(db, org, alert_composites::ChildKind::Composite, id)
                 .await?;
         if parents.is_empty() {
+            let owner = match alert_composites::get_by_id(db, org, id).await? {
+                Some(found) => folder_ownership(id, &found.definition.folder_id),
+                None => Authz::new(id),
+            };
             db::alerts::alert_composites::delete(db, org, id).await?;
-            remove_ownership(org, "alerts", Authz::new(id)).await;
+            remove_ownership(org, "alerts", owner).await;
             Ok(())
         } else {
             Err(CompositeServiceError::ChildReferenced(parents))

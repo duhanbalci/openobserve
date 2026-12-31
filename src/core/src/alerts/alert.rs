@@ -470,11 +470,7 @@ pub async fn save(
                 set_ownership(
                     org_id,
                     "alerts",
-                    Authz {
-                        obj_id: alert.id.unwrap().to_string(),
-                        parent_type: "alert_folders".to_owned(),
-                        parent: DEFAULT_FOLDER.to_owned(),
-                    },
+                    folder_ownership(&alert.id.unwrap().to_string(), DEFAULT_FOLDER),
                 )
                 .await;
             }
@@ -580,7 +576,7 @@ async fn validate_recovery_templates(org_id: &str, alert: &Alert) -> Result<(), 
     }
 
     // A recovery message goes only to these when set, so a missing one sends it nowhere.
-    validate_template_and_destinations(org_id, None, &alert.recovery_destinations).await?;
+    validate_template_and_destinations(org_id, None, None, &alert.recovery_destinations).await?;
 
     // A resolve carries the key of the trigger that opened the ticket, so it can only be sent where
     // the firing went; a platform here would be selected and then never used.
@@ -653,9 +649,11 @@ async fn validate_recovery_templates(org_id: &str, alert: &Alert) -> Result<(), 
 }
 
 /// The template and destinations a firing needs; a missing one fails every firing later.
+/// `saved_template` is the override already stored, which keeps its binding when unchanged.
 pub(crate) async fn validate_template_and_destinations(
     org_id: &str,
     template: Option<&str>,
+    saved_template: Option<&str>,
     destinations: &[String],
 ) -> Result<(), AlertError> {
     if let Some(template_name) = template.filter(|name| !name.is_empty()) {
@@ -664,7 +662,10 @@ pub(crate) async fn validate_template_and_destinations(
             .map_err(|_| AlertError::AlertTemplateNotFound {
                 template: template_name.to_string(),
             })?;
-        check_alert_template(template_name, &template)?;
+        // A template narrowed after it was bound must not block other edits of the alert.
+        if saved_template != Some(template_name) {
+            check_alert_template(template_name, &template)?;
+        }
     }
 
     for dest in destinations {
@@ -905,6 +906,29 @@ mod check_alert_template_tests {
         let t = tpl("prebuilt_default", vec![NotificationKind::Anomaly]);
         assert!(check_alert_template("prebuilt_default", &t).is_ok());
     }
+
+    #[tokio::test]
+    async fn a_narrowed_override_already_saved_does_not_block_an_edit() {
+        use super::validate_template_and_destinations;
+
+        let org = "org_4006_narrowed_override";
+        let name = "narrowed-card";
+        common::infra::config::ALERTS_TEMPLATES.insert(
+            format!("{org}/{name}"),
+            tpl(name, vec![NotificationKind::Anomaly]),
+        );
+        let kept = validate_template_and_destinations(org, Some(name), Some(name), &[]).await;
+        assert!(kept.is_ok(), "{kept:?}");
+        for saved in [None, Some("other-card")] {
+            let err = validate_template_and_destinations(org, Some(name), saved, &[])
+                .await
+                .unwrap_err();
+            assert!(
+                matches!(err, AlertError::AlertTemplateNotForAlert { .. }),
+                "{err:?}"
+            );
+        }
+    }
 }
 
 fn prepared_alert_name(route_name: &str, body_name: &str) -> String {
@@ -1041,11 +1065,17 @@ async fn prepare_alert(
         }
     }
 
-    validate_template_and_destinations(org_id, alert.template.as_deref(), &alert.destinations)
-        .await?;
+    let saved_template = old_alert.as_ref().and_then(|old| old.template.as_deref());
+    validate_template_and_destinations(
+        org_id,
+        alert.template.as_deref(),
+        saved_template,
+        &alert.destinations,
+    )
+    .await?;
 
     // A warning destination that does not exist would fail every warning send; catch it at save.
-    validate_template_and_destinations(org_id, None, &alert.warning_destinations).await?;
+    validate_template_and_destinations(org_id, None, None, &alert.warning_destinations).await?;
 
     #[cfg(feature = "enterprise")]
     for workflow in alert.workflows.iter() {
@@ -1540,11 +1570,7 @@ pub async fn create_stamped<C: TransactionTrait>(
     set_ownership(
         org_id,
         "alerts",
-        Authz {
-            obj_id: alert.id.unwrap().to_string(),
-            parent_type: "alert_folders".to_owned(),
-            parent: folder_id.to_owned(),
-        },
+        folder_ownership(&alert.id.unwrap().to_string(), folder_id),
     )
     .await;
     Ok(alert)
@@ -1606,6 +1632,7 @@ pub async fn move_to_folder<C: ConnectionTrait + TransactionTrait>(
         #[cfg(feature = "enterprise")]
         if get_openfga_config().enabled {
             set_parent_relation(
+                org_id,
                 &_alert_id_str,
                 &get_ofga_type("alerts"),
                 dst_folder_id,
@@ -1613,6 +1640,7 @@ pub async fn move_to_folder<C: ConnectionTrait + TransactionTrait>(
             )
             .await;
             remove_parent_relation(
+                org_id,
                 &_alert_id_str,
                 &get_ofga_type("alerts"),
                 &curr_folder.folder_id,
@@ -1805,6 +1833,7 @@ pub async fn update_where<C: ConnectionTrait + TransactionTrait>(
     {
         let alert_id = alert.id.unwrap().to_string();
         set_parent_relation(
+            org_id,
             &alert_id,
             &get_ofga_type("alerts"),
             dst_folder_id,
@@ -1812,6 +1841,7 @@ pub async fn update_where<C: ConnectionTrait + TransactionTrait>(
         )
         .await;
         remove_parent_relation(
+            org_id,
             &alert_id,
             &get_ofga_type("alerts"),
             curr_folder_id,
@@ -1983,10 +2013,7 @@ async fn delete_by_id_where<C: ConnectionTrait>(
     alert_id: Ksuid,
     written_us: Option<i64>,
 ) -> Result<bool, AlertError> {
-    if db::alerts::alert::get_by_id(conn, org_id, alert_id)
-        .await?
-        .is_none()
-    {
+    let Some((folder, _)) = db::alerts::alert::get_by_id(conn, org_id, alert_id).await? else {
         return Ok(false);
     };
 
@@ -1994,7 +2021,8 @@ async fn delete_by_id_where<C: ConnectionTrait>(
     match db::alerts::alert::delete_by_id_where(conn, org_id, alert_id, written_us).await {
         Ok(false) => Ok(false),
         Ok(true) => {
-            after_row_deleted(org_id, &alert_id_str).await;
+            let owner = folder_ownership(&alert_id_str, &folder.folder_id);
+            after_row_deleted(org_id, owner).await;
             Ok(true)
         }
         Err(e) => Err(e.into()),
@@ -2005,13 +2033,14 @@ async fn delete_by_id_where<C: ConnectionTrait>(
 /// it.
 pub(crate) async fn forget_deleted(org_id: &str, alert_id: Ksuid) -> Result<(), AlertError> {
     db::alerts::alert::forget_deleted(org_id, alert_id).await?;
-    after_row_deleted(org_id, &alert_id.to_string()).await;
+    // The row is gone, so its folder is unknown and only the org tuple can be named.
+    after_row_deleted(org_id, Authz::new(&alert_id.to_string())).await;
     Ok(())
 }
 
-async fn after_row_deleted(org_id: &str, alert_id_str: &str) {
-    let alert_id_str = alert_id_str.to_string();
-    remove_ownership(org_id, "alerts", Authz::new(&alert_id_str)).await;
+async fn after_row_deleted(org_id: &str, owner: Authz) {
+    let alert_id_str = owner.obj_id.clone();
+    remove_ownership(org_id, "alerts", owner).await;
     let firing = crate::alerts::lifecycle::firing_rows(&alert_id_str).await;
     let groups = infra::table::alert_states::list_groups(&alert_id_str)
         .await
@@ -2051,6 +2080,30 @@ async fn after_row_deleted(org_id: &str, alert_id_str: &str) {
         crate::alerts::alert_calibration::dismissals::delete_for_alert(org_id, &alert_id_str).await
     {
         log::warn!("failed to delete alert calibration dismissals for {alert_id_str}: {e}");
+    }
+}
+
+/// The OpenFGA object of an alert in `folder_id`, the same on create and delete. [pure]
+pub(crate) fn folder_ownership(alert_id: &str, folder_id: &str) -> Authz {
+    Authz {
+        obj_id: alert_id.to_owned(),
+        parent_type: "alert_folders".to_owned(),
+        parent: folder_id.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod folder_ownership_tests {
+    use super::*;
+
+    #[test]
+    fn names_the_folder_as_parent() {
+        for folder in [DEFAULT_FOLDER, "custom"] {
+            let owner = folder_ownership("alert-1", folder);
+            assert_eq!(owner.obj_id, "alert-1");
+            assert_eq!(owner.parent_type, "alert_folders");
+            assert_eq!(owner.parent, folder);
+        }
     }
 }
 

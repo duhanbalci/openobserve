@@ -1057,6 +1057,26 @@ describe("AlertList - row actions", () => {
     expect(table.props("forbiddenResource")).toBe("alert_folders");
   });
 
+  // OTable sizes the actions column from actionCount and clips the cell, so an undercount hides buttons.
+  it("budgets the actions column for every visible row button", async () => {
+    const wrapper: any = await mountAlertList();
+    await waitData(wrapper);
+    const row = wrapper.vm.filteredResults[0];
+    const cell = wrapper
+      .find(`[data-test="alert-list-${row.name}-more-options"]`)
+      .element.closest(".actions-container") as HTMLElement;
+    const visible = [...cell.querySelectorAll("button")].filter(
+      (b) => !b.classList.contains("hidden"),
+    );
+    const actions = wrapper
+      .findAllComponents({ name: "OTable" })
+      .find((c: any) => "forbidden" in c.props())
+      .props("columns")
+      .find((c: any) => c.id === "actions");
+    expect(visible.length).toBe(4);
+    expect(actions.meta.actionCount).toBe(visible.length);
+  });
+
   it("closes the clone's loading toast when the clone is refused with a 403", async () => {
     const wrapper: any = await mountAlertList();
     await waitData(wrapper);
@@ -3134,23 +3154,20 @@ describe("AlertList - isAnomalyDetectionEnabled", () => {
     expect(tabValues).toContain("anomalyDetection");
   });
 
-  it("should show anomalyDetection tab locked when isEnterprise=false (opensource frontend)", async () => {
+  it("should omit the anomalyDetection tab when isEnterprise=false (opensource frontend)", async () => {
     (config as any).isEnterprise = "false";
     (config as any).isCloud = "false";
     (store.state as any).zoConfig.build_type = "enterprise";
 
     const wrapper: any = await mountAlertList();
     const tab = wrapper.vm.alertTabs.find((t: any) => t.value === "anomalyDetection");
-    expect(tab).toBeTruthy();
-    expect(tab.locked).toBe(true);
+    expect(tab).toBeUndefined();
   });
 
-  it("should show anomalyDetection tab locked by default (no env vars set)", async () => {
-    // isEnterprise defaults to "false" → feature locked, not hidden
+  it("should omit the anomalyDetection tab by default (no env vars set)", async () => {
     const wrapper: any = await mountAlertList();
     const tab = wrapper.vm.alertTabs.find((t: any) => t.value === "anomalyDetection");
-    expect(tab).toBeTruthy();
-    expect(tab.locked).toBe(true);
+    expect(tab).toBeUndefined();
   });
 
   it("should include anomalyDetection tab in alertTabs when enabled", async () => {
@@ -3164,14 +3181,13 @@ describe("AlertList - isAnomalyDetectionEnabled", () => {
     expect(tabValues).toContain("anomalyDetection");
   });
 
-  it("should show anomalyDetection tab locked in alertTabs when not entitled", async () => {
+  it("should omit the anomalyDetection tab from alertTabs when not entitled", async () => {
     (config as any).isEnterprise = "false";
     (config as any).isCloud = "false";
 
     const wrapper: any = await mountAlertList();
     const tab = wrapper.vm.alertTabs.find((t: any) => t.value === "anomalyDetection");
-    expect(tab).toBeTruthy();
-    expect(tab.locked).toBe(true);
+    expect(tab).toBeUndefined();
   });
 
   it("should fall back activeTab to 'all' when anomalyDetection tab requested but feature disabled", async () => {
@@ -3665,6 +3681,13 @@ describe("AlertList - ODialog/ODrawer migration", () => {
       // The row-level badge/count elements live inside OTable's row rendering,
       // which this harness does not reach; the mapping above is the unit here.
       expect(row.alert_id).toBe("composite-1");
+    });
+
+    // The row's count reads this key; the dashboards Alert list keeps its own children count.
+    it("counts a composite's sub-alerts, one in the singular", () => {
+      const t = i18n.global.t as (key: string, named: Record<string, unknown>) => string;
+      expect(t("alerts.composite.subAlertCount", { count: 1 })).toBe("1 sub-alert");
+      expect(t("alerts.composite.subAlertCount", { count: 3 })).toBe("3 sub-alerts");
     });
 
     it("exposes Composite as a distinct list filter", async () => {

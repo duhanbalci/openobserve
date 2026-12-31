@@ -1269,7 +1269,7 @@ pub async fn update_config(
         .await
         .map_err(|e| anyhow::anyhow!(e.to_string()))?;
     if let Some((from, to)) = moved_folders {
-        repoint_folder(anomaly_id, &from, &to).await;
+        repoint_folder(org_id, anomaly_id, &from, &to).await;
     }
 
     // After the save, so the training it queues reads the repaired config, even over a claim.
@@ -1399,7 +1399,7 @@ pub async fn update_config(
 }
 
 /// Moves the config's folder grants from `from` to `to`, as an alert move does. [no-fail]
-async fn repoint_folder(anomaly_id: &str, from: &str, to: &str) {
+async fn repoint_folder(org_id: &str, anomaly_id: &str, from: &str, to: &str) {
     use o2_openfga::authorizer::authz::{
         get_ofga_type, remove_parent_relation, set_parent_relation,
     };
@@ -1407,8 +1407,8 @@ async fn repoint_folder(anomaly_id: &str, from: &str, to: &str) {
         return;
     }
     let (alerts, folders) = (get_ofga_type("alerts"), get_ofga_type("alert_folders"));
-    set_parent_relation(anomaly_id, &alerts, to, &folders).await;
-    remove_parent_relation(anomaly_id, &alerts, from, &folders).await;
+    set_parent_relation(org_id, anomaly_id, &alerts, to, &folders).await;
+    remove_parent_relation(org_id, anomaly_id, &alerts, from, &folders).await;
 }
 
 /// Delete an anomaly detection configuration
@@ -2348,7 +2348,7 @@ async fn checked_template(org_id: &str, name: Option<&str>) -> Result<Option<Str
 
 /// A destination that does not resolve would drop every notification without a word.
 async fn checked_destinations(org_id: &str, names: &[String]) -> Result<()> {
-    crate::alerts::alert::validate_template_and_destinations(org_id, None, names)
+    crate::alerts::alert::validate_template_and_destinations(org_id, None, None, names)
         .await
         .map_err(|e| validation_error(anyhow::anyhow!(e)))
 }
@@ -3434,20 +3434,19 @@ pub async fn execute_anomaly_query(
     let size = anomaly_search_size(metadata.as_ref(), start_time, end_time);
     let value_column = metadata.and_then(|m| m.value_column);
     let trace_id = config::ider::generate_trace_id();
-    let mut req = anomaly_search_request(query_sql, start_time, end_time, size);
-    let streams = config::meta::sql::resolve_stream_names(query_sql)
-        .map_err(|e| anyhow::anyhow!("[anomaly_detection {anomaly_id}] invalid SQL: {e}"))?;
-    let resp = search_service::streaming::collect::search_partition_mode(
+    let req = anomaly_search_request(query_sql, start_time, end_time, size);
+    let stream_type = StreamType::from(stream_type);
+    let timeout_secs = config::get_config()
+        .limit
+        .query_timeout
+        .saturating_mul(10)
+        .max(3600);
+    let resp = search_service::grpc_search::grpc_search_partitioned(
         &trace_id,
         org_id,
-        "",
-        &mut req,
-        StreamType::from(stream_type),
-        streams,
-        None,
-        String::new(),
-        tracing::Span::current(),
-        false,
+        stream_type,
+        &req,
+        timeout_secs,
     )
     .await
     .map_err(|e| anyhow::anyhow!("[anomaly_detection {anomaly_id}] search failed: {e}"))?;
@@ -3778,11 +3777,8 @@ fn columns_present(hits: &[serde_json::Value]) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// Write anomaly events to the _anomalies stream.
-///
-/// Goes through internal gRPC ingestion so this works from any node role (including
-/// scheduler nodes, which are not ingesters) and never depends on a user login: root
-/// Basic auth is refused wherever native login is disabled, as on cloud.
+/// Write anomaly events to the _anomalies stream through internal gRPC ingestion, so it works
+/// from any node role (scheduler nodes are not ingesters) without a user credential.
 #[cfg(feature = "enterprise")]
 pub async fn write_anomalies_to_stream(
     org_id: &str,

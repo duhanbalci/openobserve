@@ -217,10 +217,10 @@
       "actionDesc": "お知らせを作成してスケジュールを設定"
     },
     "noAiToolsets": {
-      "title": "AI ツールセットはまだありません",
-      "description": "AI ツールセットは、組織を外部 AI 機能に接続します。",
+      "title": "@:{'brand.autobot'} ツールセットはまだありません",
+      "description": "@:{'brand.autobot'} ツールセットは、組織を外部 AI 機能に接続します。",
       "action": "新しいツールセット",
-      "actionDesc": "AI ツールセットの追加"
+      "actionDesc": "@:{'brand.autobot'} ツールセットの追加"
     },
     "noLlmProviders": {
       "title": "LLM プロバイダーは設定されていません",
@@ -307,6 +307,12 @@
       "description": "プロンプトはバージョン管理されたテンプレートです。Playground でテストし、production などのラベルを付けてアプリにリリースできます。",
       "action": "新しいプロンプト",
       "actionDesc": "テキストまたはチャットプロンプトを作成"
+    },
+    "noPromptsInFolder": {
+      "title": "このフォルダにはプロンプトがありません",
+      "description": "このフォルダは空です。ここにプロンプトを追加するか、別のフォルダからプロンプトを移動してください。",
+      "action": "新しいプロンプト",
+      "actionDesc": "このフォルダにプロンプトを作成"
     },
     "noDatasets": {
       "title": "最初のデータセットを作成",
@@ -509,7 +515,7 @@
       "enrichmentTables": "エンリッチメントテーブル",
       "cipherKeys": "暗号化キー",
       "announcementBanners": "お知らせバナー",
-      "aiToolsets": "AIツールセット",
+      "aiToolsets": "@:{'brand.autobot'} ツールセット",
       "llmProviders": "LLMプロバイダー",
       "sourceMaps": "ソースマップ",
       "backfillJobs": "バックフィルジョブ",
@@ -651,6 +657,11 @@
       "action": "クエリを実行",
       "actionDesc": "同じクエリをもう一度実行します"
     },
+    "pageCancelled": {
+      "description": "Nothing was loaded. Refresh to load the page.",
+      "action": "Refresh",
+      "actionDesc": "Load the page again"
+    },
     "noOncallUnrouted": {
       "title": "オーナーが必要なものはありません",
       "description": "発火したすべてのアラートはチームに届きました。"
@@ -665,7 +676,7 @@
     },
     "noUsable": {
       "mcps": "使用できる MCP がありません",
-      "aiToolsets": "使用できる AI ツールセットがありません",
+      "aiToolsets": "使用できる @:{'brand.autobot'} ツールセットがありません",
       "askAdmin": "IAM › ロールで管理者にアクセス権を依頼してください。"
     },
     "noSavedAutoResolve": {
@@ -888,7 +899,6 @@
     "getStartedRUM": "RUMを始める",
     "beta": "ベータ",
     "alpha": "アルファ",
-    "optional": "オプション",
     "play": "再生",
     "pause": "一時停止",
     "close": "閉じる",
@@ -950,6 +960,7 @@
     "filters": "フィルター",
     "more": "その他",
     "sidePanel": "サイドパネル",
+    "showSections": "セクションを表示",
     "selectFilter": "フィルターを選択",
     "confirm": "確認",
     "json": "JSON",
@@ -1283,7 +1294,7 @@
         "experiment": "実験",
         "dashboard_settings": "ダッシュボード",
         "cipher_key": "cipher key",
-        "ai_toolset": "AI toolset",
+        "ai_toolset": "@:{'brand.autobot'} toolset",
         "announcement_banner": "announcement banner",
         "status_page": "status page",
         "rum_named_event": "named event",
@@ -1478,7 +1489,7 @@
     "searchDimension": "ディメンションを検索",
     "maxRecords": "返される最大レコード数",
     "timestampWithTimezone": "タイムスタンプ（{timezone}）",
-    "noResult": "結果なし",
+    "noResult": "結果が見つかりません",
     "noData": "データはありません",
     "fieldValuesEmpty": "値が見つかりません。",
     "fieldValuesEmptyHint": "より広い時間範囲を試して値を確認してください。",
@@ -1550,7 +1561,6 @@
     "autoRefreshWithValue": "自動更新：{value}",
     "autoRefreshTrigger": "自動: {interval}",
     "searchHistory": "検索履歴",
-    "usageCostHistory": "使用量とコストの履歴",
     "createScheduledSearch": "スケジュール検索の作成",
     "listScheduledSearch": "スケジュール検索を一覧表示",
     "scheduleSearchJob": "検索ジョブをスケジュール",
@@ -1929,6 +1939,7 @@
     "scannedSoFar": "{size} をスキャン済み",
     "quickModeHiddenFields": "クイックモードがオンです。この行には {total} 個中 {shown} 個のフィールドが表示されています。",
     "turnOffQuickMode": "クイックモードをオフにする",
+    "quickModeColumnBlank": "This column will be blank because quick mode only fetches starred fields. Turn off quick mode or star the field to see its values.",
     "resultsProgressLabel": "検索の進捗",
     "histogramTitleError": "ヒストグラムタイトルの生成中にエラーが発生しました。",
     "selectLogStream": "ログストリームを選択",
@@ -2025,6 +2036,7 @@
     "autoRunSearchAroundActive": "ある行の前後のレコードを表示中です。クエリを実行して結果に戻ってください",
     "autoRunStaleTooltip": "クエリを実行して結果を更新します",
     "searchCancelledNotice": "検索がキャンセルされました。",
+    "invalidQueryInLink": "このリンクのクエリを読み取れなかったため、除外されました。送信者に新しいリンクを依頼してください。",
     "linePermalink": {
       "disabledFunction": "単一の行をリンクするには関数をオフにしてください",
       "disabledTimestampRewrite": "このクエリはタイムスタンプを書き換えます",
@@ -2102,7 +2114,31 @@
     "freeTextNoTextFields": "このストリームには検索可能なテキストフィールドがありません。",
     "freeTextNoTextFieldsNamed": "未検索: {streams}（テキストフィールドなし）。",
     "freeTextBuildNotice": "このフィルターにはテキスト検索が含まれています。SQL で編集してください。",
-    "filterNotChartableNotice": "このフィルターはビルダーではグラフ化できません。検索フィルターは変更されていません。グラフ化するには {custom} に切り替えてください。"
+    "filterNotChartableNotice": "このフィルターはビルダーではグラフ化できません。検索フィルターは変更されていません。グラフ化するには {custom} に切り替えてください。",
+    "fieldGroup": {
+      "http": "HTTP",
+      "db": "データベース",
+      "net": "ネットワーク",
+      "trace": "トレーシング",
+      "messaging": "メッセージング",
+      "k8s": "Kubernetes",
+      "container": "コンテナ",
+      "cloud": "クラウド",
+      "process": "プロセス",
+      "runtime": "ランタイム",
+      "host": "ホスト",
+      "system": "システム",
+      "app": "アプリケーション",
+      "service": "サービス",
+      "server": "サーバー",
+      "client": "クライアント",
+      "error": "エラー",
+      "code": "コード",
+      "node": "ノード",
+      "body": "ボディ",
+      "common": "共通",
+      "observability": "オブザーバビリティ"
+    }
   },
   "menu": {
     "alertCalibration": "アラートキャリブレーション",
@@ -4028,7 +4064,6 @@
     "your_complete_license_key": "完全なライセンスキー:",
     "copy_key": "キーをコピー",
     "usage_information": "使用情報",
-    "usage_chart_title": "今月の 1 日あたりの取り込み量",
     "no_license_ingestion_limit": "ライセンスがない場合、取り込みは 1 日あたり <strong>{limit} GB</strong> に制限されます。",
     "license_allows_ingestion": "現在のライセンスでは、1日あたり <strong>{limit} GB</strong> のデータ取り込みが許可されています。",
     "license_allows_unlimited_ingestion": "現在のライセンスでは、無制限のデータ取り込みが可能です。",
@@ -4984,6 +5019,8 @@
       "failedToUnblock": "ブロックの解除に失敗しました。",
       "organizationUpdated": "組織の更新に成功しました。",
       "organizationAdded": "組織の追加に成功しました。",
+      "organizationCreated": "組織を作成しました",
+      "organizationReady": "{name} をご利用いただけます。\nID: {identifier}",
       "requestCompleted": "リクエストが正常に完了しました。",
       "apiKeyCopied": "APIキーをコピーしました。",
       "apiKeyCopyError": "APIキーのコピー中にエラーが発生しました。"
@@ -5115,6 +5152,7 @@
       "descriptions": {
         "ai": "Chat with @:{'brand.autobot'}, use AI query help and run incident analysis.",
         "ai_chat_share": "組織内でチャットを共有し、他のユーザーが共有したチャットを開きます。許可されるまでは管理者専用です。",
+        "ai_memory": "Read the organization's and toolsets' memory @:{'brand.autobot'} uses. Create proposes an edit for approval; Update applies edits and approves proposals.",
         "ai_toolsets": "Add and change the tools @:{'brand.autobot'} can use.",
         "llmObservability": "独自の LLM アプリケーション向けのトレース、評価、プロンプト。{product} ではありません。",
         "mcp": "MCP を介して外部 AI クライアント（{clients}）をこの組織に接続します。"
@@ -5126,6 +5164,7 @@
       "labels": {
         "ai": "@:{'brand.autobot'}",
         "ai_chat_share": "チャット共有",
+        "ai_memory": "@:{'brand.autobot'} memory",
         "ai_toolsets": "ツールセット",
         "mcp": "MCP アクセス"
       }
@@ -5386,7 +5425,7 @@
     "removeNamedFromFavorites": "{name} をお気に入りから削除",
     "favoritesLimitReached": "お気に入りは最大 {max} 件",
     "manageOrganizations": "組織を管理",
-    "switchToIt": "切り替える",
+    "switchToNamed": "{name} に切り替える",
     "switchToNewFailed": "新しい組織はまだリストにありません。リストを更新し、その行から切り替えてください。"
   },
   "template": {
@@ -5481,6 +5520,8 @@
     "add": "ストリームを追加",
     "dataRetention": "データ保持期間 (日数)",
     "streamNameRequired": "ストリーム名は必須です",
+    "streamNameTooLong": "ストリーム名は最大 {max} 文字です",
+    "noStatsYet": "統計はまだありません",
     "streamTypeRequired": "ストリームタイプを選択してください",
     "dataRetentionMin": "データ保持期間は1日以上である必要があります",
     "indexType": "インデックスタイプ",
@@ -6730,6 +6771,7 @@
     "uploadFile": "ファイルをアップロード",
     "fromUrl": "URL から",
     "addFunction": "関数を追加",
+    "editFunction": "関数を編集",
     "import": {
       "title": "関数のインポート",
       "outputMessages": "出力メッセージ",
@@ -6887,6 +6929,7 @@
       "openInLogs": "ログで開く",
       "openInMetrics": "メトリクスで開く",
       "openInTraces": "トレースで開く",
+      "openInAiObservability": "AI オブザーバビリティで開く",
       "openInProfiles": "プロファイルで開く",
       "setupAnother": "別のソースを設定",
       "connectSource": "実際のソースを接続",
@@ -10961,7 +11004,7 @@
       "logs": "ログを送信",
       "logsDesc": "{product1}、{product2}、{product3}、{product4}など",
       "traces": "トレースを送信",
-      "tracesDesc": "{product1} / {product2} / {product3} 分散トレーシング",
+      "tracesDesc": "任意の {product2} SDK またはコレクターからの {product1}",
       "metrics": "メトリクスを送信",
       "metricsDesc": "{product1}、{product2}、{product3}など",
       "or": "または:",
@@ -12382,6 +12425,7 @@
       "anomalyImportSuccess": "異常検出 - {index}: \"{name}\" のインポートに成功しました",
       "anomalyImportFailed": "異常検出 - {index}: \"{name}\" のインポートに失敗しました — {reason}",
       "nameRequired": "アラート - {index}: 名前は必須であり、有効な文字列である必要があります。",
+      "nameExists": "アラート - {index}: \"{name}\" はこのフォルダーに既に存在します。新しい名前を入力してください。",
       "streamTypeInvalid": "アラート - {index}: ストリームタイプは必須で、'logs'、'metrics'、'traces' のいずれかである必要があります。",
       "streamNameInvalid": "アラート - {index}: ストリーム名は必須であり、ストリームリストに存在し、有効な文字列である必要があります。",
       "destinationsArray": "アラート - {index}: 宛先は配列である必要があります。",
@@ -13345,7 +13389,7 @@
         "toolsets": "{count} ツールセット | {count} ツールセット",
         "contextPastCause": "過去の原因",
         "contextSkill": "スキル",
-        "contextToolset": "AI ツールセット",
+        "contextToolset": "@:{'brand.autobot'} ツールセット",
         "leadsNotEvidence": "手がかりであり、証拠ではありません",
         "working": "処理中です。今送信したメッセージは、このターンの終了後に読み取られます。",
         "resumableNote": "この実行は完了前に停止しました。「実行を再開」で最後に完了したステップから続行します。",
@@ -13669,7 +13713,7 @@
         "noBlindSpots": "ありません。エージェントはギャップを報告していません。",
         "noBlindSpotsLive": "現時点ではありません。チェックの実行に伴い、ギャップがここに表示されます。",
         "fix": {
-          "connectToolset": "AI ツールセットを接続",
+          "connectToolset": "@:{'brand.autobot'} ツールセットを接続",
           "ingestData": "データを取り込む",
           "openPipeline": "パイプラインを開く",
           "samplingRules": "サンプリングルール",
@@ -15621,6 +15665,10 @@
       "reviewSetUp": "パックを確認",
       "reviewSetUpLabel": "{title} パックを確認",
       "bestStart": "開始に最適",
+      "setUpCard": {
+        "title": "スターターパックをセットアップ",
+        "description": "お使いのデータに合わせて作成されたダッシュボードとアラートです。"
+      },
       "cards": {
         "andMore": "{list} と他 {count} 件",
         "panels": "{count} パネル | {count} パネル",
@@ -17347,9 +17395,6 @@
     "modelPricingEditor": {
       "copySuffix": " (コピー)"
     },
-    "modelPricingList": {
-      "subtitle": "LLMモデルコスト設定"
-    },
     "orgStorageSettings": {
       "subtitle": "組織別ストレージ設定",
       "awsCredentials": "AWS認証情報",
@@ -17635,7 +17680,6 @@
     "setSyntheticsBrowserStepsFor": "{name} のブラウザステップを設定",
     "setSyntheticsProtocolStepsFor": "{name} のプロトコルステップを設定",
     "setSyntheticsStatusStepsFor": "{name} のステータスステップを設定",
-    "limitExceeded": "制限を超えました",
     "contractEndDateRequired": "終了日が必要です。",
     "contractNewEndDateRequired": "新しい終了日が必要です。",
     "trialExtensionMinWeek": "トライアル延長は少なくとも 1 週間必要です。",
@@ -18228,7 +18272,6 @@
       "empty": "選択した時間範囲でこのフィルターに一致するスパンはありません",
       "loadFailed": "グループを読み込めませんでした"
     },
-    "nlNeedsSql": "この質問にはSQLが必要です。ログで開いてください",
     "scope": {
       "label": "スコープ",
       "all": "すべてのスパン",
@@ -18293,11 +18336,11 @@
       "matchAllEmpty": {
         "title": "スパンが見つかりません",
         "description": "選択した時間範囲では、このクエリに一致するものがありませんでした。ストリームにデータが入った全文検索フィールドがない場合、match_all が検索できるものがない可能性があります。",
+        "descriptionNoMatch": "選択したウィンドウ内でこのクエリに一致するものはありませんでした。match_all は全文フィールドのみを検索するため、テキストは別のフィールドにある可能性があります。",
         "searchOneField": "代わりに 1 つのフィールドを検索",
         "searchOneFieldDesc": "{call} を実行します"
       },
       "strayKeyword": "サーバーはストリーム名と WHERE の間の {word} を無視します。削除するか、条件を WHERE に移動してください。",
-      "joinLongRange": "1 時間を超える JOIN はメモリ不足になる可能性があります。クエリが失敗する場合は時間範囲を絞り込んでください。",
       "partialResults": "結果は行数上限で切り捨てられたため、一部の行が欠けています。LIMIT を追加するか、クエリを絞り込んでください。",
       "allFieldsNote": "ストリームスキーマ外のフィールドは {column} に保存されます。json_get_str({column}, 'field') を使用してください。",
       "maybeInAll": "このフィールドは {column} に保存されている可能性があります"
@@ -18344,6 +18387,7 @@
         "qualify": "QUALIFY",
         "outerWhere": "外側の WHERE",
         "bothSidesWhere": "両側にまたがる WHERE",
+        "rightWhere": "結合テーブルの WHERE",
         "join": "結合"
       }
     },
@@ -18353,7 +18397,9 @@
       "unreadable": "チャートは、クエリが選択するスパンを読み取れません。",
       "shape": "チャートは、このクエリがどのスパンを選択するかを判別できません。",
       "noData": "データなし",
-      "showAllSpans": "{stream} 内のすべてのスパンを表示"
+      "showAllSpans": "{stream} 内のすべてのスパンを表示",
+      "rate": "レート",
+      "errors": "エラー"
     },
     "latencyHeatmap": {
       "title": "所要時間",
@@ -18469,13 +18515,13 @@
       "title": "{product} へのトレース送信を始めましょう",
       "description": "この組織にはまだトレースストリームが見つかりません。サービスを計装すると、トレースがここに自動的に表示されます。",
       "otlp": "{product} 経由でトレースを送信",
-      "otlpDesc": "{product1}、{product2}、および任意の {product3} 互換 SDK",
+      "otlpDesc": "任意の {product} SDK またはコレクターから",
       "otelCollectorDesc": "すべてのテレメトリ信号を {product} 経由でルーティング",
       "or": "または:"
     },
     "collapseFields": "フィールドを折りたたむ",
     "openFields": "フィールドを開く",
-    "timeRangeUpdated": "選択した時間範囲にこのトレースが含まれていませんでした。時間範囲はトレースのタイムスタンプに合わせて更新されました。",
+    "timeRangeUpdated": "トレースに合わせて時間範囲を調整しました。",
     "fetchingTraces": "トレースを読み込んでいます...",
     "noStream": {
       "title": "ストリームを選んで探索を始めましょう",
@@ -18512,7 +18558,6 @@
     "viewFilters": "フィルターを表示",
     "reviewAndApplyFilters": "フィルターを確認してトレースに適用",
     "spansLabel": "スパン",
-    "errorsLabel": "エラー",
     "errorStrip": {
       "spanLabel": "{service} · {operation}",
       "menuTitle": "エラースパン（深い順）"
@@ -18554,12 +18599,14 @@
       "templateBadge": "テンプレート"
     },
     "sessionsList": {
-      "streamLabel": "ストリーム",
       "failedToLoad": "セッションを読み込めませんでした",
       "retry": "リトライ",
       "tokenTooltip": "入力:{input} · 出力:{output} · 合計:{total}",
       "durationNs": "ns",
       "unknownUser": "不明なユーザー",
+      "errorCount": "{n} 件のエラースパン | {n} 件のエラースパン",
+      "copySessionId": "セッション ID をコピー",
+      "sessionIdCopied": "セッション ID をコピーしました",
       "columns": {
         "lastActivity": "最終アクティビティ",
         "sessionId": "セッション ID",
@@ -18571,8 +18618,6 @@
         "cost": "費用",
         "status": "ステータス"
       },
-      "stream": "ストリーム",
-      "agent": "エージェント",
       "noAgentsTitle": "この範囲内にエージェントはありません",
       "noAgentsDescription": "選択した時間枠ではGenAIエージェントは検出されませんでした。範囲を広げるか、ストリームビューに切り替えてください。",
       "viewByStream": "ストリームで表示",
@@ -18615,6 +18660,7 @@
         "call": "{n} コール | {n} コール",
         "usedIn": "で使用",
         "noTools": "このセッションではツールコールはありません",
+        "noCost": "このセッションにコストはありません",
         "toolsFailed": "スパンの読み込みに失敗した {n} ターンを除外 | スパンの読み込みに失敗した {n} ターンを除外"
       },
       "kpi": {
@@ -18636,10 +18682,10 @@
         "resetFilters": "フィルターをリセット",
         "errorsNone": "エラーなし·{total} ターン",
         "errorsNoneLoaded": "エラーなし · {total} 読み込み済みターン",
-        "latencyLead": "平均ターン {avg} · 最遅 {slowest} ·",
-        "costLead": "ピーク {peak} ·",
+        "latencyLead": "平均ターン {avg} · 最遅 {slowest}",
+        "costLead": "ピーク {peak}",
         "tokens": "{ratio}% キャッシュ済み",
-        "cacheImpact": "{ratio}% 再利用済み·{tokens} 既読済み",
+        "cacheImpact": "{impact} · {tokens} 既読済み",
         "cacheHits": "· {calls} 件中 {hits} 件ヒット",
         "cacheEstimate": "正味の影響には、キャッシュ読み取りコストとキャッシュ作成コストが含まれます。",
         "cacheImpactTooltipTitle": "キャッシュコストの内訳",
@@ -18659,6 +18705,8 @@
       "statusError": "エラー",
       "noUserMessage": "このターンのユーザーメッセージはキャプチャされませんでした。",
       "spansFailed": "このターンのスパンを読み込めませんでした。",
+      "turnLoadFailed": "このターンを読み込めませんでした",
+      "noMessagesCaptured": "このターンではメッセージが記録されていません",
       "noAssistantMessage": "このターンのアシスタントの応答はキャプチャされませんでした。",
       "roles": {
         "user": "ユーザ",
@@ -18763,7 +18811,7 @@
       "cancel": "キャンセル",
       "changeStreamMessage": "これにより、トレース/スパンタブのストリームも更新され、既存のクエリがリセットされます。",
       "errorGettingFunctions": "関数の取得中にエラーが発生しました",
-      "errorPullingIndex": "選択した組織のインデックスをプル中にエラーが発生しました{message}",
+      "errorPullingIndex": "選択した組織のインデックスを取得中にエラーが発生しました: {message}",
       "linkQueryUnreadable": "このリンク内のクエリを読み取れませんでした",
       "errorGettingStreams": "ストリームの取得中にエラーが発生しました",
       "errorLoadingStreams": "ストリームの読み込み中にエラーが発生しました",
@@ -18790,6 +18838,7 @@
       "countUnavailable": "合計件数を取得できません",
       "spansColumnTooltip": "トレース内のスパン総数",
       "fieldValueCountsCaption": "件数は現在の範囲でこの値を持つスパンの数です",
+      "fieldValueCountsWholeStreamCaption": "件数はフィルターを無視し、現在の範囲のストリーム全体を対象とします",
       "errorColumn": "エラー",
       "eventsColumn": "イベント",
       "eventExceptions": "{count} 件の例外 | {count} 件の例外",
@@ -18816,13 +18865,9 @@
       "cost": "コスト"
     },
     "lLMInsightsDashboard": {
-      "stream": "ストリーム",
-      "agent": "エージェント",
       "compareEntry": "バージョンを比較",
-      "compareEntryHint": "このエージェントの2つのバージョンを並べて比較",
       "failedToLoad": "インサイトの読み込みに失敗しました",
       "retry": "再試行",
-      "cancelledDescription": "結果が読み込まれていません。更新してインサイトを読み込んでください。",
       "noAgentsInRange": "この範囲にエージェントはありません",
       "noAgentsDescription": "選択した時間範囲でGenAIエージェントは検出されませんでした。範囲を広げるか、ストリームタブに切り替えるか、設定でエージェントマッピングを構成してください。",
       "viewByStream": "ストリームで表示",
@@ -18921,6 +18966,7 @@
       "showCalls": "呼び出しを表示",
       "openSpanDetails": "スパン詳細を開く",
       "arguments": "引数",
+      "errorType": "エラーの種類",
       "result": "結果",
       "empty": "(空)",
       "noResult": "結果が記録されていません",
@@ -18935,6 +18981,7 @@
       "cost": "コスト",
       "model": "モデル",
       "errors": "エラー",
+      "turnsWithoutErrorsHidden": "エラーのない {n} ターンを非表示",
       "noSpansLoaded": "このトレースにはスパンが読み込まれていません。",
       "noLlmTurns": "LLM ターンが検出されませんでした。このトレースには、対象の属性を持つスパンが含まれていません",
       "system": "システム",
@@ -18949,8 +18996,14 @@
       "cacheMiss": "キャッシュミス",
       "cacheMissCount": "キャッシュミス {n} 件",
       "cacheDetail": "キャッシュ読み取り {read} トークン、書き込み {written} トークン",
+      "tokensDetail": "入力 {input} + 出力 {output} トークン",
+      "costDetail": "コスト {cost}",
+      "cacheReadDetail": "キャッシュから読み取った入力トークン {tokens}",
+      "cacheWriteDetail": "キャッシュに書き込んだ入力トークン {tokens}",
       "error": "エラー",
-      "viewSpan": "スパンを表示"
+      "viewSpan": "スパンを表示",
+      "showMore": "さらに表示",
+      "showLess": "表示を減らす"
     },
     "traceHeader": {
       "operationName": "操作名"
@@ -18962,10 +19015,18 @@
       "invalidParameters": "DAG取得のパラメータが無効です"
     },
     "traceDetailsSidebar": {
-      "ttft": "TTFT",
-      "service": "サービス",
-      "duration": "期間",
-      "start": "開始",
+      "ttftFact": "TTFT {value}",
+      "tokensInOut": "入力 {input} / 出力 {output}",
+      "startOffset": "+{offset}",
+      "startOffsetBefore": "-{offset}",
+      "startOffsetTooltip": "トレース開始からの開始オフセット",
+      "copySpanId": "スパン ID {id} をコピー",
+      "spanActions": "スパンの操作",
+      "annotateSpan": "スパンにアノテーション",
+      "addSpanToDataset": "スパンをデータセットに追加",
+      "addSpanToQueue": "スパンをキューに追加",
+      "noOutputRecorded": "このスパンには出力が記録されていません",
+      "noInputRecorded": "このスパンには入力が記録されていません",
       "operationPercentileBand": "{operation} の {band}",
       "operationPercentilesTooltip": "p50 {p50} · p75 {p75} · p90 {p90} · p99 {p99} · {n} サンプル",
       "operationBandBelowP50": "< p50",
@@ -18974,15 +19035,8 @@
       "operationBandP90ToP99": "p90–p99",
       "operationBandAboveP99": "> p99",
       "requestResent": "リクエストを{count}回再送しました | リクエストを{count}回再送しました",
-      "resends": "再送回数",
       "spanIdTitle": "スパン ID: {id}",
-      "inputTokens": "入力トークン",
-      "in": "入力",
-      "outputTokens": "出力トークン",
-      "out": "出力",
       "totalCost": "総コスト",
-      "scores": "スコア",
-      "notScoredYet": "未スコア",
       "preview": "プレビュー",
       "input": "入力",
       "output": "出力",
@@ -18991,7 +19045,6 @@
       "copyInput": "入力をコピー",
       "copyOutput": "出力をコピー",
       "systemInstructions": "システム指示",
-      "noDataAvailable": "データがありません",
       "modelParameters": "モデルパラメータ",
       "table": "テーブル",
       "field": "フィールド",
@@ -19004,10 +19057,15 @@
       "copiedToClipboard": "{type}をクリップボードにコピーしました",
       "failedToCopyClipboard": "クリップボードへのコピーに失敗しました",
       "failedToCopyContent": "コンテンツのコピーに失敗しました",
-      "contentCopied": "コンテンツのコピーに成功しました！"
+      "contentCopied": "コンテンツのコピーに成功しました！",
+      "notScoredYet": "未スコア"
     },
     "traceDetails": {
       "sessionId": "セッションID",
+      "viewSession": "セッションを表示",
+      "evaluate": "評価",
+      "annotate": "アノテーション",
+      "addToDataset": "データセットに追加",
       "copySessionId": "セッションIDをコピー",
       "filterAdded": "フィルター追加: {field} {operator} '{value}'",
       "timeline": "タイムライン",
@@ -19159,10 +19217,17 @@
         "time": "時間範囲"
       }
     },
-    "drillDownShowSpans": "スパンを表示"
+    "drillDownShowSpans": "スパンを表示",
+    "syntaxGuide": {
+      "service": "1つのサービスのスパンを検索するには次を使用します：",
+      "duration": "200ms以上かかったスパンを検索するには次を使用します：",
+      "durationSql": "所要時間はマイクロ秒で保存されます。1秒以上かかったスパンを検索するには次を使用します：",
+      "errors": "失敗したスパンを検索するには次を使用します：",
+      "countByService": "サービスごとのスパン数を数えるには次を使用します："
+    }
   },
   "aiToolset": {
-    "header": "AI ツールセット",
+    "header": "@:{'brand.autobot'} ツールセット",
     "name": "名前",
     "nameRequired": "名前が必要です",
     "nameInvalid": "小文字、数字、単一のハイフンのみ使用できます。先頭と末尾には使用できません（例: search-prod）",
@@ -19288,7 +19353,7 @@
     "regionOnly": "このリージョンのみ",
     "regionOnlyHint": "このツールセットを他のリージョンにコピーしたり、他のリージョンの変更を取り込んだりしないでください",
     "resync": "AI 設定を再同期",
-    "resyncMessage": "この組織の AI ツールセットと最近の削除を他のリージョンに再度送信しますか？他のリージョンにまだ存在するものが削除されることはありません。",
+    "resyncMessage": "この組織の @:{'brand.autobot'} ツールセットと最近の削除を他のリージョンに再度送信しますか？他のリージョンにまだ存在するものが削除されることはありません。",
     "resynced": "他のリージョンに {count} 件の更新を送信しました",
     "resyncFailed": "AI 設定を再同期できませんでした",
     "skillContent": "スキル定義 (マークダウン)",
@@ -19468,11 +19533,11 @@
     "select_detect_at_option": "検出タイミングのオプションを選択してください"
   },
   "search_history": {
-    "title": "使用量とコストの履歴",
+    "title": "検索履歴",
     "get_history": "履歴を取得",
     "executed_at": "実行日",
     "sql_query": "SQL クエリ",
-    "delayMessage": "使用量とコストの履歴は遅延する可能性があります"
+    "delayMessage": "検索履歴が遅延する可能性があります"
   },
   "correlation": {
     "unstableDimensionNote": "不安定なディメンション - ポッド再起動時に変更されます。デフォルト: すべての値。",
@@ -19774,7 +19839,6 @@
     "tokenPricesUnit": "— 100 万トークンあたりの金額",
     "usageKeyCol": "使用量キー",
     "noPricesDefined": "価格はまだ定義されていません",
-    "noPricesDesc": "上記のクイックセットアップを使用するか、下に価格を追加してください",
     "usageType": "使用量タイプ",
     "addTier": "ティアを追加",
     "cancel": "キャンセル",
@@ -19984,6 +20048,7 @@
         "cost": "コスト / トレース"
       },
       "insufficientLabel": "参考",
+      "vsValue": "対 {value}",
       "tooltip": {
         "ciRange": "{level}% CI: {lower} から {upper}",
         "method": "方法: {method}",
@@ -20017,9 +20082,6 @@
       "fixed": "修正",
       "shared": "共通",
       "noData": "このウィンドウには比較する障害データがありません。",
-      "subtitle": "各障害クラスが {a} から {b} にどのように変化したか。",
-      "introducedHint": "{b} で新規",
-      "fixedHint": "{b} で消滅",
       "legendA": "A",
       "legendB": "B"
     },
@@ -20050,11 +20112,9 @@
       "prompts": "プロンプト",
       "agents": "エージェント",
       "costUsage": "コストと使用量",
-      "evaluations": "評価",
-      "tools": "ツール"
+      "evaluations": "評価"
     },
     "promptManagement": {
-      "subtitle": "再利用可能なプロンプトを作成、バージョン管理、リリースできます。",
       "promptSubtitle": "{type} プロンプト",
       "prompt": "プロンプト",
       "promptId": "プロンプト ID",
@@ -20065,6 +20125,7 @@
       "versionNumber": "v{version}",
       "deleted": "削除済み",
       "openInPlayground": "Playground で開く",
+      "createExperiment": "実験を作成",
       "testInPlayground": "Playground でテスト",
       "newVersion": "新しいバージョン",
       "createNewVersion": "新しいバージョンを作成",
@@ -20194,7 +20255,6 @@
       "webhookUrlInvalid": "有効な HTTP または HTTPS エンドポイントを入力してください。",
       "webhookEventsRequired": "この Webhook に少なくとも 1 つのイベントを選択してください。",
       "secretSavePartial": "設定は保存されましたが、署名シークレットを更新できませんでした。シークレットを適用するには再試行してください。",
-      "settingsLoading": "プロンプト設定を読み込み中…",
       "selectActivePrompt": "同じプロンプトタイプのアクティブなプロンプトを選択してください。",
       "noCompatiblePrompts": "このプロンプトタイプに一致するアクティブなプロンプトがありません。代わりに新しいプロンプトを作成してください。",
       "savedPromptVersion": "{name} を v{version} として保存しました。",
@@ -20203,7 +20263,6 @@
       "protectedLabelMoveMessage": "保護されたラベル {label} を v{version} に移動しますか？このラベルを使用している呼び出し元はそのバージョンを受け取ります。",
       "protectedLabelDeleteMessage": "v{version} から保護された {name} ラベルを削除しますか？このラベルを使用している呼び出し元はプロンプトを解決できなくなります。",
       "webhook": "Webhook",
-      "enabled": "有効",
       "endpoint": "エンドポイント",
       "subscriptions": "サブスクリプション",
       "webhookEvent": {
@@ -20272,30 +20331,8 @@
       "createDuplicate": "それでもプロンプトを作成",
       "tagsHelp": "タグはプロンプトを整理します。production などのラベルは特定のバージョンを指します。",
       "settingsSaved": "プロンプト設定を保存しました。",
-      "settingsSaveError": "プロンプト設定を保存できませんでした。"
-    },
-    "itemSubtitle": {
-      "agents": "エージェントが何を呼び出し、どこでループや失敗が起きているかを確認",
-      "costUsage": "誰がエージェントを使い、いくらかかっているかを確認し、支出に上限を設定",
-      "evaluations": "ライブトラフィックをスコアリングし、それをスコアリングするジョブを実行",
-      "scorers": "LLM の出力を採点するスコアラーと、その採点に使う評価基準",
-      "experiments": "データセットに対してエージェントを実行し、エージェントが呼び出す HTTP サービス"
-    },
-    "subtitle": {
-      "llmInsights": "LLM トラフィック全体のレイテンシー、エラー、トークン、コストを追跡します",
-      "sessions": "エージェントセッションを順番に閲覧して確認する",
-      "agentGraph": "エージェントが操作するもの（ツール、モデル、サービス、データストア）を確認",
-      "agentBehavior": "ループにはまったエージェントと、それらを失敗させるエラーを特定します",
-      "discovery": "レビューする価値のある異常なトレースを見つける",
-      "queues": "ステートフルなレビュー用TODOリスト",
-      "datasets": "注釈付きトレースとレビューからゴールデンデータセットを厳選する",
-      "experiments": "不変のオフライン評価実行をプレビューして作成",
-      "quality": "スパン、トレース、セッション評価にわたるスコア品質を追跡する",
-      "evalJobs": "セッション全体で評価ジョブを実行および監視する",
-      "scorers": "LLM アウトプットを採点するスコアラーの作成と管理",
-      "scoreConfigs": "評価に使用するスコアリングルーブリックを設定します",
-      "playground": "実験に着手する前に、プロンプトとモデルを並べて試す",
-      "remoteTasks": "実験が呼び出せるHTTPサービス — 一度公開すれば、バージョン管理され再利用可能"
+      "settingsSaveError": "プロンプト設定を保存できませんでした。",
+      "noTraffic": "選択した期間にこのバージョンへの呼び出しはありません"
     },
     "annotate": {
       "button": "注釈",
@@ -20334,9 +20371,7 @@
         "error": "このアイテムのアノテーションキューへの追加に失敗しました"
       },
       "dataset": {
-        "button": "データセットに追加",
         "title": "データセットに追加",
-        "hint": "{ref} をゴールデンに変換します。入力はトレースから読み戻され、期待される出力を記述します。",
         "errors": {
           "dataset": "データセットを選択",
           "expectedOutput": "期待される出力を記述"
@@ -20345,7 +20380,6 @@
         "datasetPlaceholder": "データセットを選択...",
         "noDatasets": "データセットがまだありません — 先に「データセット」ページから作成してください。",
         "inputLabel": "入力",
-        "inputReadOnly": "トレースから読み取り",
         "expectedLabel": "期待される出力",
         "expectedPlaceholder": "このアイテムが生成すべきだった出力を記述...",
         "confirm": "データセットに追加",
@@ -20397,8 +20431,9 @@
         "issue": "問題",
         "multiple": "複数",
         "issueCount": "({count})",
-        "numericIssue": "{name} {value} (正常 {operator} {threshold})",
-        "namedIssue": "{name}: {value} (正常: {rule})",
+        "failsAtLeast": "{name} {value} · 不合格、{threshold} 以上が必要",
+        "failsAtMost": "{name} {value} · 不合格、{threshold} 以下が必要",
+        "namedIssue": "{name} {value} · 不合格、{rule} が必要",
         "failingScores": "失敗スコア",
         "failingCount": "{count} 件が失敗",
         "failingScoresLabel": "{count} 件の失敗スコア: {names} | {count} 件の失敗スコア: {names}",
@@ -20411,6 +20446,8 @@
         "multiple": "{count} 件のアノテーションキューに追加済み"
       },
       "addToQueue": "アノテーションキューに追加",
+      "addToQueueShort": "キューに追加",
+      "addSelectedToQueue": "{count} 件をキューに追加",
       "addToQueueMenu": {
         "loading": "アノテーションキューを読み込み中...",
         "noQueues": "アノテーションキューがまだありません。先にアノテーションキューページで作成してください。",
@@ -20426,12 +20463,19 @@
     },
     "queues": {
       "searchPlaceholder": "アノテーションキューを検索...",
-      "newButton": "新規アノテーションキュー",
+      "newButton": "新規キュー",
       "loadError": "アノテーションキューの読み込みに失敗しました",
       "optionsLoadError": "スコア設定の読み込みに失敗しました",
       "review": "レビュー",
       "cleared": "クリア済み",
       "reviewedCount": "{reviewed} / {total} レビュー済み",
+      "editTitle": "アノテーションキューを編集",
+      "editSuccess": "アノテーションキューを更新しました",
+      "editError": "アノテーションキューの更新に失敗しました",
+      "deleteTitle": "アノテーションキューを削除",
+      "deleteMessage": "アノテーションキュー {name} とその項目を削除しますか？レビュースコアは保持されます。",
+      "deleteSuccess": "アノテーションキューを削除しました",
+      "deleteError": "アノテーションキューの削除に失敗しました",
       "columns": {
         "name": "名前",
         "description": "説明",
@@ -20453,7 +20497,6 @@
         "descriptionPlaceholder": "このアノテーションキューの用途とレビュー担当者...",
         "scoreConfigsLabel": "スコア設定",
         "scoreConfigsHint": "アノテーションキューは 1 つ以上のディメンションでアイテムをスコアリングします。各スコア設定は 1 つのディメンションです。関連付ける設定を選択し、それぞれをバージョンに固定してください。",
-        "scoreConfigsEmpty": "バインドするスコア設定を選択してください。",
         "addScoreConfig": "スコア設定を追加",
         "allScoreConfigsAdded": "すべてのスコア設定が追加されました。",
         "loadingScoreConfigs": "スコア設定を読み込み中...",
@@ -20481,13 +20524,16 @@
         "startReviewing": "レビューを開始",
         "scoreConfigs": "スコア設定（{count}）",
         "targetDataset": "ターゲットデータセット",
-        "noTargetDataset": "ターゲットデータセットなし",
         "searchPlaceholder": "アイテムを検索...",
         "allItems": "すべて",
         "inTrace": "トレース {traceId} 内",
         "reviewAgain": "再レビュー",
         "emptyTitle": "レビュー対象がありません",
         "emptyBody": "Discovery またはトレースビューから、トレース、スパン、セッションをこのアノテーションキューに追加します。",
+        "removeItemTitle": "項目を削除",
+        "removeItemMessage": "このアノテーションキューから {name} を削除しますか？レビュースコアは保持されます。",
+        "removeItemSuccess": "項目を削除しました",
+        "removeItemError": "項目の削除に失敗しました",
         "columns": {
           "refType": "参照",
           "refId": "参照",
@@ -20937,7 +20983,24 @@
         }
       },
       "selectionCount": "{count} 件（2件中）選択中",
-      "clearBaseline": "ベースラインをクリア"
+      "clearBaseline": "ベースラインをクリア",
+      "statusLabel": {
+        "pending": "保留中",
+        "queued": "キュー待ち",
+        "running": "実行中",
+        "in_progress": "進行中",
+        "scoring": "スコアリング中",
+        "completed": "完了",
+        "ok": "OK",
+        "skipped": "スキップ",
+        "error": "エラー",
+        "failed": "失敗",
+        "cancelled": "キャンセル済み",
+        "execution_failed": "実行失敗",
+        "scoring_failed": "スコアリング失敗",
+        "task_failed": "タスク失敗",
+        "score_failed": "スコア失敗"
+      }
     },
     "datasets": {
       "searchPlaceholder": "データセットを検索...",
@@ -21002,7 +21065,6 @@
         "csvImport": {
           "button": "アイテムをインポート",
           "title": "データセットアイテムのインポート",
-          "description": "CSVファイルからデータセット項目をインポートします。",
           "fileLabel": "CSVファイル",
           "placeholder": "CSVファイルを選択",
           "help": "必須列: input。任意列: expected_output と tags（パイプ区切りまたはJSON配列）。最大サイズ: 10 MiB。",
@@ -21029,7 +21091,6 @@
             "item": "アイテム",
             "versions": "バージョン"
           },
-          "versionPill": "{count} 件のバージョン | {count} 件のバージョン",
           "sourceSection": "ソース",
           "sourceTrace": "トレース",
           "sourceSpan": "スパン",
@@ -21043,7 +21104,6 @@
           "metadataSection": "メタデータ",
           "metadataNote": "サブセットフィルターディメンション",
           "deleteButton": "アイテムを削除",
-          "versionsIntro": "編集するたびに不変のバージョンが追加されます。最新のバージョンがライブアイテムです。",
           "versionCurrent": "現在",
           "versionMeta": "{user} · {time}",
           "versionsEmpty": "バージョン履歴がありません",
@@ -21072,15 +21132,13 @@
       "agent": "エージェント",
       "version": "バージョン",
       "stream": "ストリーム",
-      "streamHint": "このエージェントバージョンは {count} 個のストリームにトレースを送信します。別のストリームを選択しない限り、最も長く使用されているものが表示されます。",
-      "agentIdHint": "エージェント ID: {ids}",
       "noAgentIdentity": "エージェント ID が見つかりません",
       "noAgentIdentityDescription": "これらの LLM スパンにはエージェント名がないため、ストリーム別に表示しています。エージェント名を指定する属性をマッピングすると、エージェント別に表示できます。",
-      "noAgentIdentityAction": "GenAI エージェントマッピングを開く"
+      "noAgentIdentityAction": "GenAI エージェントマッピングを開く",
+      "allAgents": "すべてのエージェント",
+      "allEnvs": "すべての環境"
     },
     "agentGraph": {
-      "stream": "ストリーム",
-      "agent": "エージェント",
       "noAgentsTitle": "エージェントが見つかりません",
       "noAgentsDescription": "この時間範囲ではエージェントが見つかりませんでした。時間範囲を広げるか、トレースに gen_ai エージェント属性が含まれているか確認してください。",
       "versionAgnosticHint": "トポロジーはバージョン間で同じです — グラフは環境でスコープされ、バージョンではスコープされません。バージョン比較を使用してバージョンを比較してください。"
@@ -21088,27 +21146,24 @@
     "panels": {
       "costTrend": {
         "title": "コストトレンド",
-        "subtitle": "モデル別の米ドル"
+        "axis": "コスト"
       },
       "tokenTrend": {
         "title": "トークントレンド",
-        "subtitle": "モデル別トークン",
         "input": "入力",
         "output": "出力"
       },
       "latencyByModel": {
         "title": "モデル別のレイテンシー",
-        "subtitle": "p50/p90/p95/p99"
+        "axis": "P95 レイテンシ"
       },
       "tracesOverTime": {
         "title": "時間の経過に伴うリクエスト",
-        "subtitle": "サービス別のリクエスト数",
         "ok": "OK",
         "errored": "エラー"
       },
       "topErrors": {
         "title": "トップエラー",
-        "subtitle": "トレース発生数が多いエラーメッセージ トップ10",
         "empty": "この期間にエラーはありません",
         "loadFailed": "エラーを読み込めませんでした",
         "noMessage": "エラーメッセージなし",
@@ -21121,7 +21176,6 @@
       },
       "failingTools": {
         "title": "失敗しているツール",
-        "subtitle": "失敗呼び出し数が多いツール トップ10",
         "empty": "この期間に失敗したツール呼び出しはありません",
         "loadFailed": "失敗しているツールを読み込めませんでした",
         "columns": {
@@ -21189,6 +21243,12 @@
       }
     },
     "versionCompare": {
+      "pageTitle": "{a} と {b} を比較",
+      "charts": {
+        "errorRate": "エラー率の推移",
+        "p95": "P95 レイテンシの推移",
+        "cost": "コストの推移"
+      },
       "datePickerDisabled": "このモードではウィンドウはバージョンごとです",
       "sampledNote": "レイテンシとコストの間隔は、バージョンごとに無作為に抽出された最大 {cap} 件のトレースから計算されます。",
       "bar": {
@@ -21198,12 +21258,13 @@
         "alignSinceRollout": "各ロールアウトから",
         "alignSameWallClock": "同じウォールクロック",
         "alignManual": "手動",
-        "exit": "比較を終了",
-        "samePickHint": "比較する2つの異なるバージョンを選択してください",
-        "autoWindow": "自動: {duration}"
+        "samePickHint": "比較する2つの異なるバージョンを選択してください"
       },
       "banner": {
         "smallSample": "比較するにはデータが少なすぎます — A には {nA}、B には {nB} あります。ウィンドウを広げるか、より多くのトラフィックを待ってください。",
+        "smallSampleShort": "判断するにはデータが少なすぎます",
+        "disjointShort": "異なる時間に実行",
+        "partialShort": "一部同時に実行",
         "disjoint": "これらのバージョンは異なる時間に実行されました — 差異はトラフィックの変化を反映している可能性があり、バージョンそのものではありません。",
         "partial": "これらのバージョンは部分的に同時実行されました — 差異は各実行時期によって部分的に説明される可能性があります。"
       },
@@ -21717,7 +21778,9 @@
       "noReasoning": "このスコアの推論は記録されていません。",
       "scoredAt": "スコア済み: {time}",
       "moreCount": "+{count} 件",
-      "allScores": "すべてのスコア ({count})"
+      "allScores": "すべてのスコア ({count})",
+      "loadFailed": "スコアを読み込めませんでした",
+      "forThisAnswer": "この回答のジャッジスコア"
     },
     "importNameRequired": "名前 *",
     "importNewNameRequired": "新しい名前 *",
@@ -21831,12 +21894,9 @@
         "session": "セッション"
       },
       "tiles": {
-        "attention": "注意が必要な設定",
-        "ofTotal": "{total} 中",
-        "attentionNote": "表示する",
+        "attention": "要注意",
         "attentionTooltip": "異常スコアが 1 件以上ある設定",
-        "withoutResult": "結果のない設定",
-        "withoutResultTooltip": "この期間にスコアがない、または正常しきい値がない設定です。クリックすると表示されます。",
+        "withoutResult": "結果なし",
         "noScores": "{count} 件にスコアがありません | {count} 件にスコアがありません",
         "noThreshold": "{count} 件にしきい値がありません | {count} 件にしきい値がありません",
         "allGiveResult": "すべての設定が結果を返します"
@@ -21844,7 +21904,7 @@
       "table": {
         "searchPlaceholder": "設定を絞り込む…",
         "openUnhealthy": "異常スコアを開く",
-        "configLink": "設定",
+        "configLink": "スコア設定を表示",
         "averageRange": "平均、{min}〜{max}",
         "mostCommon": "最多 · {total} 中 {count}",
         "columns": {
@@ -21885,8 +21945,7 @@
           "count": "スコア"
         },
         "legendAvg": "平均",
-        "legendThreshold": "しきい値 {direction} {value}",
-        "markLineHealthy": "正常 {direction} {value}",
+        "legendThreshold": "正常 {direction} {value}",
         "filterRange": "{from} 〜 {to}",
         "filterBelow": "{to} 未満",
         "filterAtLeast": "{from} 以上",
@@ -21952,16 +22011,13 @@
       "intro": "スコアラーのタイプを選択してください。どちらもファーストクラスのオプションです — 作成方法と実行方法に合わせて選択してください。",
       "llmJudgeTitle": "LLMジャッジ",
       "llmJudgeDescription": "設定されたプロバイダーを使用してセマンティックに評価します。",
-      "llmJudgeCta": "ジャッジを設定",
       "remoteTitle": "リモート",
-      "remoteDescription": "独自の HTTP エンドポイントを呼び出してスコアリングを行います。",
-      "remoteCta": "エンドポイントを設定"
+      "remoteDescription": "独自の HTTP エンドポイントを呼び出してスコアリングを行います。"
     },
     "provider": {
       "backTo": "プロバイダー",
       "createTitle": "LLM プロバイダーの作成",
       "editTitle": "LLM プロバイダーの編集",
-      "subtitle": "LLM ジャッジスコアラーが使用するモデルエンドポイントを設定します。",
       "sectionTitle": "プロバイダー",
       "nameLabel": "名前",
       "typeLabel": "プロバイダーの種類",
@@ -22010,7 +22066,6 @@
         "thresholdHint": "スコアを健全としてカウント",
         "noThreshold": "未宣言",
         "noThresholdHint": "しきい値が宣言されていません — このディメンションのスコアは品質ステータスシグナルに寄与しません。",
-        "usedByIntro": "このディメンション名で値を出力するすべてのスコアラー。",
         "usedByEmpty": "この設定を参照しているスコアラーはまだありません。",
         "versionsIntro": "範囲、カテゴリ、または健全性しきい値を変更するたびに、新しいバージョンが作成されます。過去のスコアは、それを生成したバージョンに紐付いたまま保持されます。",
         "activeVersionChip": "有効",
@@ -22103,7 +22158,6 @@
     "scorer": {
       "detail": {
         "eyebrow": "スコアラー",
-        "refresh": "更新",
         "scorerTypeLabel": "スコアラー型",
         "providerLabel": "プロバイダー",
         "providerUnknown": "不明",
@@ -22115,7 +22169,6 @@
         "requestTemplateSection": "リクエストテンプレート",
         "variablesSuffix": "変数 | 変数",
         "outputSchemaSection": "出力スキーマ",
-        "usedByIntro": "このスコアラーを参照しているジョブと実験。",
         "usedByEmpty": "このスコアラーを参照しているジョブまたは実験はまだありません。",
         "usedByExperiment": "実験",
         "versions": {
@@ -22214,7 +22267,6 @@
       "providerHelp": "このジャッジが呼び出すLLMプロバイダーを選択します。プロバイダーは{settingsLink}で管理します。",
       "providerHelpLink": "LLM プロバイダー",
       "refreshProviders": "プロバイダーを更新",
-      "selectedPrefix": "選択中:",
       "endpointLabel": "エンドポイント:",
       "defaultModelPreviewLabel": "デフォルトモデル:",
       "authLabel": "認証:",
@@ -22241,7 +22293,7 @@
       "includeReasoningLabel": "推論を含める",
       "includeReasoningHint": "判定者はそのスコアを与えた理由を説明し、各結果とともに保存します。",
       "decisionProviderNote": "判定モデルはスコアと理由のみを返すため、追加のフィールドは利用できません。",
-      "extraFieldsLabel": "追加メタデータフィールド（オプション）",
+      "extraFieldsLabel": "追加メタデータフィールド",
       "extraFieldsHint": "判定者に各スコアとともに追加の値を返すよう依頼します（例：カテゴリや信頼度）。",
       "extraFields": {
         "colName": "フィールド名",
@@ -22342,7 +22394,6 @@
         "secondsSuffix": "秒",
         "versionPrefix": "v",
         "eyebrow": "評価ジョブ",
-        "refresh": "更新",
         "targetSection": "評価ターゲット",
         "streamLabel": "ストリーム",
         "streamTypeLabel": "ストリームタイプ",
@@ -22357,7 +22408,6 @@
         "scorerTypeLlmJudge": "LLMジャッジ",
         "scorerTypeRemote": "リモート",
         "producesPrefix": "生成物",
-        "viewScorerHint": "表示",
         "samplingSection": "サンプリング",
         "samplingModeLabel": "モード",
         "samplingValueLabel": "値",
@@ -22512,7 +22562,7 @@
         }
       },
       "endSignal": {
-        "title": "終了シグナル（オプション）",
+        "title": "終了シグナル",
         "hint": {
           "trace": "いずれかのスパンが一致した時点でトレースを即座に終了するスパン条件を定義します。",
           "session": "いずれかのスパンが一致した時点でセッションを即座に終了するスパン条件を定義します。"
@@ -22601,26 +22651,22 @@
         "scopes": {
           "span": {
             "title": "一致したスパン",
-            "hint": "ストリームとフィルターを選択すると、このパネルにジョブが一致するスパン数が表示されます。",
             "matchedSuffix": "一致したスパン・過去1時間",
             "matchedLoading": "一致したスパンを数えています…"
           },
           "trace": {
             "title": "一致したトレース",
-            "hint": "ストリームとフィルターを選択すると、このパネルにジョブが一致するトレース数が表示されます。",
             "matchedSuffix": "一致したトレース・過去1時間",
             "matchedLoading": "一致したトレースを数えています…"
           },
           "session": {
             "title": "一致したセッション",
-            "hint": "ストリームとフィルターを選択すると、このパネルにジョブが一致するセッションの数が表示されます。",
             "matchedSuffix": "セッション一致 · 過去1時間",
             "matchedLoading": "一致したセッションをカウント中…"
           }
         },
         "matchedError": "マッチカウントを読み込めませんでした",
         "noSessionColumn": "このストリームにはセッション ID 列(session_id または gen_ai_conversation_id)がないため、セッションをカウントまたは推定できません。",
-        "matchedIncomplete": "フィルター条件を終了してカウントを更新します。",
         "summaryTitle": "サマリー",
         "summaryName": "名前",
         "summaryType": "タイプ",
@@ -22677,7 +22723,6 @@
   "llmProviders": {
     "tabLabel": "LLM プロバイダー",
     "title": "LLM プロバイダー",
-    "subtitle": "オンライン評価用の LLM プロバイダー",
     "newButton": "新しいプロバイダー",
     "searchPlaceholder": "プロバイダーを検索",
     "defaultBadge": "デフォルト",
@@ -22696,14 +22741,14 @@
   "genAiAgentMapping": {
     "tabLabel": "エージェントマッピング",
     "title": "エージェントマッピング",
-    "subtitle": "エージェントの識別情報、コスト配賦、セッションタイトルがテレメトリーからどのように読み取られるか",
     "identity": {
       "title": "エージェント識別フィールド",
       "help": "OpenObserve が各エージェントに名前を付け、その環境とバージョンを読み取る方法。最初に標準属性を読み取ります。スパンにそれが存在しない場合は、そのスパンが持つ最初のフォールバックフィールドが使用されます。",
       "agentName": "エージェント名",
       "agentId": "エージェント ID",
       "env": "環境",
-      "version": "バージョン"
+      "version": "バージョン",
+      "info": "{help}{fallbacks}"
     },
     "agentNameFields": "エージェント名のフォールバックフィールド",
     "agentNameHelp": "gen_ai.agent.name のフォールバックとして使用する受信属性。",
@@ -25107,7 +25152,8 @@
       "synthetics": "合成モニタリング",
       "fleet": "Fleet",
       "kubernetes": "Kubernetes",
-      "assistant": "@:{'brand.autobot'}"
+      "assistant": "@:{'brand.autobot'}",
+      "aiObservability": "AI モニタリング"
     },
     "pages": {
       "global": "グローバル",
@@ -25147,7 +25193,7 @@
       "nodes": "ノード",
       "modelPricing": "モデル価格",
       "searchSchedulers": "検索スケジューラー",
-      "searchHistory": "使用量とコストの履歴",
+      "searchHistory": "検索履歴",
       "sessions": "セッション",
       "evalTemplates": "オンライン評価 — テンプレート",
       "scorers": "オンライン評価 — スコアラー",
@@ -25156,8 +25202,8 @@
       "scoreConfigs": "オンライン評価 — スコア構成",
       "actions": "アクション",
       "llmProviders": "LLM プロバイダー",
-      "aiToolsets": "AI ツールセット",
-      "aiMemory": "AI メモリ",
+      "aiToolsets": "@:{'brand.autobot'} ツールセット",
+      "aiMemory": "@:{'brand.autobot'} メモリ",
       "orgManagement": "組織管理",
       "userManagement": "ユーザー管理",
       "rumErrors": "RUM — エラートラッキング",
@@ -25172,7 +25218,18 @@
       "securityRecord": "セキュリティ — レコードを開く",
       "assistant": "@:{'brand.autobot'}",
       "assistantComposer": "{product} コンポーザー",
-      "queryEditor": "クエリエディター"
+      "queryEditor": "クエリエディター",
+      "aiPrompts": "プロンプト",
+      "aiDatasets": "データセット",
+      "aiDatasetItems": "データセット項目",
+      "aiQueues": "アノテーションキュー",
+      "aiQueueItems": "キュー項目",
+      "aiExperiments": "実験",
+      "aiExperimentResults": "実験結果",
+      "aiRemoteTasks": "リモートタスク",
+      "aiPage": "AI Observability",
+      "aiDrawer": "詳細パネル",
+      "modelPricingGaps": "価格の未設定"
     },
     "actions": {
       "openCheatsheet": "キーボードショートカットのチートシートを開く",
@@ -25242,7 +25299,7 @@
       "alertSourcesRefresh": "リストを更新",
       "alertTemplatesAdd": "新しいテンプレートを追加",
       "alertTemplatesRefresh": "リストを更新",
-      "logsSearchHistory": "使用量とコストの履歴を開く",
+      "logsSearchHistory": "検索履歴を開く",
       "alertsImport": "アラートをインポート",
       "panelEditorRun": "クエリの実行/適用",
       "panelEditorSave": "保存して編集を続ける",
@@ -25322,7 +25379,18 @@
       "assistantOpen": "{product} を開く",
       "editorTabFocusMode": "Tab でエディターから移動できるようにする",
       "threadsBarOpen": "チャットを開く",
-      "homeFocusAsk": "Ask ボックスにフォーカス"
+      "homeFocusAsk": "Ask ボックスにフォーカス",
+      "aiPromptsRefresh": "リストを更新",
+      "aiDatasetsRefresh": "リストを更新",
+      "aiDatasetItemsRefresh": "リストを更新",
+      "aiQueuesRefresh": "リストを更新",
+      "aiQueueItemsRefresh": "リストを更新",
+      "aiExperimentsRefresh": "リストを更新",
+      "aiExperimentResultsRefresh": "リストを更新",
+      "aiRemoteTasksRefresh": "リストを更新",
+      "aiPageRefresh": "データを更新",
+      "aiDrawerRefresh": "データを更新",
+      "modelPricingGapsRefresh": "リストを更新"
     }
   },
   "components": {
@@ -25438,7 +25506,9 @@
     },
     "dateTimeRange": {
       "searchTimezonePlaceholder": "タイムゾーンを検索...",
-      "noTimezonesFound": "タイムゾーンが見つかりません"
+      "noTimezonesFound": "タイムゾーンが見つかりません",
+      "previousYear": "前の年",
+      "nextYear": "次の年"
     },
     "pagination": {
       "pagination": "ページネーション",
@@ -29707,7 +29777,6 @@
     "rotationPreviewEmpty": "担当者と最初の引き継ぎを選ぶと、誰がオンコールかを確認できます。",
     "rotationPreviewNow": "現在 – {until}",
     "defaultRotationName": "ローテーション",
-    "teamCreatedWithoutMembers": "チームは作成されましたが、メンバーを追加できませんでした。メンバータブで追加してください。",
     "teamCreatedWithoutRotation": "チームとメンバーは作成されましたが、ローテーションを保存できませんでした。スケジュールタブで設定してください。",
     "membersNextStep": "次: スケジュールを開いて、誰がプライマリか、どの頻度で引き継ぐかを指定します。",
     "scheduleNeedsMembers": "最初にメンバータブで人を追加してください。ローテーションにはチームに所属している人だけを含められます。",
@@ -32577,7 +32646,8 @@
       "fallbacks": "フォールバックフィールド（カンマ区切り）",
       "fallbacksFor": "{dim} のフォールバックフィールド",
       "coverage": "値を持つトレース（過去 24 時間）",
-      "note": "フォールバックは保存後に取り込まれたスパンに適用されます。保存済みのスパンは属性を保持します。"
+      "note": "フォールバックは保存後に取り込まれたスパンに適用されます。保存済みのスパンは属性を保持します。",
+      "info": "{help}{fallbacks}{note}"
     },
     "mapAttributes": "属性をマッピング",
     "title": "コスト内訳",
@@ -32608,16 +32678,11 @@
     },
     "users": {
       "title": "ユーザー",
-      "subtitle": "誰がエージェントを使い、いくらかかっているかを確認",
       "stream": "ストリーム",
-      "agent": "エージェント",
       "search": "ユーザー ID で検索",
       "empty": "この期間に user.id を持つスパンはありません",
-      "sessions": "セッション",
       "sessionsCol": "セッション",
       "lastSeen": "最終アクセス",
-      "count": "{n} ユーザー · コスト順 | {n} ユーザー · コスト順",
-      "capped": "コスト上位 {n} ユーザー。検索またはフィルターで他のユーザーを探せます。",
       "loadFailed": "ユーザーを読み込めませんでした",
       "noStream": "LLM トレースはまだありません",
       "noStreamHint": "この組織に LLM アプリからトレースを送信すると、ここにそのユーザーが表示されます。",
@@ -32628,7 +32693,6 @@
   },
   "aiBudgets": {
     "title": "予算",
-    "subtitle": "エージェント、機能、ユーザーごとの支出上限。ゲートウェイで適用できるシグナル付き",
     "new": "新規予算",
     "create": "予算を作成",
     "edit": "予算を編集",
@@ -32648,7 +32712,6 @@
     "legacyEdit": "1 アラートの予算より前に作成されました。編集するには削除して再作成してください。",
     "empty": "予算はまだありません。予算は 80% で警告し、100% でシグナルを送ります。",
     "noStream": "この組織にはまだ LLM トレースストリームがありません。予算はストリームから支出を読み取ります。まず LLM トレースを送信してください。",
-    "signalNote": "予算は 1 つのアラートです。80% で警告、100% でクリティカルです。ゲートウェイ（LiteLLM、Portkey）の webhook を指定し、クリティカル時に呼び出しを停止してください。OpenObserve が呼び出しをブロックすることはありません。",
     "unpriced": "{n} 件の呼び出しに今月の価格がありません。どの予算にもカウントされません。 | {n} 件の呼び出しに今月の価格がありません。どの予算にもカウントされません。",
     "name": "名前",
     "limits": "制限対象",
@@ -32721,6 +32784,10 @@
     "summary": "フォルダ {folder} にアラートを {n} 件追加します。残りの {waiting} 件はデータを待機しており、まだインストールされません。 | フォルダ {folder} にアラートを {n} 件追加します。残りの {waiting} 件はデータを待機しており、まだインストールされません。",
     "installed": "インストール済み",
     "allInstalled": "すべてインストール済み",
+    "outdated": "古い設定",
+    "update": "{n} 件のアラートを更新",
+    "installAndUpdate": "{n} 件作成、{m} 件更新",
+    "updatedAll": "{n} 件のアラートを更新しました",
     "skipped": "{n} はすでにインストール済みのためスキップされます。 | {n} はすでにインストール済みのためスキップされます。",
     "nothingToAdd": "実行可能なアラートはすべてインストール済みです。残りの {waiting} 件はデータを待機しています。",
     "folderDescription": "ai-agents パックのアラート",
@@ -32733,7 +32800,8 @@
       "scores": "スコアを待機",
       "traceStream": "トレースストリームを待機",
       "evaluator": "評価スパンを待機",
-      "perConfig": "設定ごとに Quality でセットアップ"
+      "perConfig": "設定ごとに Quality でセットアップ",
+      "scoreRules": "正常ルールのあるスコア設定を待機中"
     },
     "rules": {
       "repeatedToolCalls": {
@@ -32774,11 +32842,11 @@
       },
       "scoreDrop": {
         "title": "スコアの低下",
-        "when": "スコア設定の正常率が目標を下回る"
+        "when": "ジャッジが 1 日の実行の 25% 超で不合格（10 回以上）"
       },
       "evaluatorLag": {
         "title": "評価の遅延",
-        "when": "スコアが対象より 10 分以上遅れて到着する（p95）"
+        "when": "スコアが対象より 30 分以上遅れて到着する（p95）"
       }
     }
   },
@@ -32786,7 +32854,6 @@
     "title": "{agent} を評価",
     "titleAll": "トレースを評価",
     "noStream": "この組織にはまだ LLM トレースのストリームがありません。LLM トレースを送信してから、ここで評価してください。",
-    "subtitle": "スコアラー、スコア設定、サンプリングされたジョブを作成します",
     "start": "評価を開始",
     "fullForm": "ジョブの詳細フォームを開く",
     "what": "確認する内容",
@@ -32824,9 +32891,11 @@
   "llmInsightsDrill": {
     "all": "すべて",
     "searchPlaceholder": "スパンフィールドでトレースをフィルターします（例: gen_ai_response_model = 'claude-opus-5-5' and user_id = 'u_1'）。入力後、Enter キーを押してください",
+    "searchRemoveClause": "{clause} を削除",
     "searchApply": "適用",
     "searchClear": "フィルターをクリア",
     "searchFailed": "このフィルターは実行されませんでした: {reason}",
+    "searchDottedField": "{field} というフィールドはありません。{name} を使用してください。",
     "title": "{panel} · {series}",
     "window": "{from} から {to}",
     "trace": "トレース",
@@ -32834,7 +32903,7 @@
     "duration": "所要時間",
     "empty": "この選択に一致するトレースはありません",
     "loadFailed": "一致するトレースを読み込めませんでした",
-    "capped": "最新の {n} 件のトレースを表示しています。すべて表示するにはトレースで開いてください。",
+    "capped": "最新 {n} 件 · {window}",
     "filterToThis": "インサイトをこの条件でフィルター"
   },
   "requestTimeline": {
@@ -32849,6 +32918,8 @@
     "selfModel": "すべてモデル呼び出しでした。",
     "selfWork": "時間を費やしたのはこのステップ自体で、子スパンではありません。",
     "sameSteps": "{count} 件の同一ステップ（各: {sentence}）",
+    "sameStepsRange": "{count} 件の {step} ステップに {min}〜{max} かかりました。",
+    "sameStepsRangeOf": "{total} 件中 {count} 件の {step} ステップに {min}〜{max} かかりました。",
     "logsAndMetrics": "ログとメトリクス",
     "locked": "相関ログ、メトリクス、ポッドの状態を利用するにはエンタープライズライセンスが必要です。",
     "lanesEmpty": "これらのサービスには相関ログやメトリクスがありません。",
@@ -32929,10 +33000,8 @@
     "clientScoreTooltip": "独自のコード（クライアントキー {key}）から報告され、このスコア設定のスケールで、そのヘルスポリシーに基づいて判定されます。"
   },
   "codeScorer": {
-    "typeDialogIntro": "スコアラーの種類を選択してください。3 つとも同等に利用可能な選択肢です。",
     "typeTitle": "コード",
     "typeDescription": "OpenObserve 内で短い JavaScript 関数を実行します。プロバイダー不要、トークンコストもかかりません。",
-    "typeCta": "コードを書く",
     "createTitle": "コードスコアラーを新規作成",
     "editTitle": "コードスコアラーを更新",
     "codeSection": "コード",
@@ -33026,7 +33095,6 @@
       }
     },
     "preview": {
-      "note": "フィルター、サンプリング、スコアラーを変更すると更新されます。",
       "estimating": "コストを見積もり中…",
       "cannot": "コストを見積もれません",
       "perDay": "1 日あたり ≈ {amount}"
@@ -33104,6 +33172,7 @@
       "partial": "一部",
       "unknown": "コスト不明",
       "atLeast": "≥ {cost}",
+      "approximately": "≈ {cost}",
       "partialTooltip": "コストの一部。{models} の価格がないため、この{scope}内の {tokens} トークンは計上されていません。",
       "unknownTooltip": "コスト不明。{models} の価格がないため、この{scope}内の {tokens} トークンはいずれもコストがありません。",
       "scopeSession": "セッション",
@@ -33117,7 +33186,8 @@
       "unpricedTooltip": "コストは下限値です。{models} の {tokens} トークンに価格がありません。LLM モデル価格設定の「価格未設定」タブを開いてください。",
       "pricedSinceTooltip": "コストは下限値です。{models} の {tokens} トークンは価格追加前に記録されたため、コストがありません。",
       "unpricedWindow": "この期間に {tokens} が価格未設定です",
-      "unpricedWindowTooltip": "この期間、{models} の {tokens} トークンには価格が設定されていません。この件数はフィルターを無視しているため、フィルター後の費用に含まれる場合と含まれない場合があります。LLM モデル価格設定の「価格未設定」タブを開いてください。"
+      "unpricedWindowTooltip": "この期間、{models} の {tokens} トークンには価格が設定されていません。この件数はフィルターを無視しているため、フィルター後の費用に含まれる場合と含まれない場合があります。LLM モデル価格設定の「価格未設定」タブを開いてください。",
+      "addPricing": "料金を追加"
     },
     "health": {
       "title": "データヘルス",
@@ -35975,7 +36045,7 @@
       "chooseOne": "MCP を少なくとも 1 つ選択してください。",
       "upTo": "最大 {mcps}",
       "noneYouCanUse": "使用できる MCP がありません。管理者に IAM › ロール でのアクセスを依頼してください。",
-      "noneYet": "この組織にはまだ MCP がありません。先に 設定 › AI ツールセット で追加してください。"
+      "noneYet": "この組織にはまだ MCP がありません。先に 設定 › @:{'brand.autobot'} ツールセット で追加してください。"
     },
     "runs": {
       "regionNote": "実行と保存された AutoResolve は、作成されたリージョンに属します。",
@@ -36069,7 +36139,7 @@
         "refusedReason": "前回のプランが拒否された理由: {reason}",
         "causeFound": "エージェントが特定した原因: {cause}",
         "unreachableNext": "次:",
-        "checkToolsets": "AI ツールセットで MCP を確認",
+        "checkToolsets": "@:{'brand.autobot'} ツールセットで MCP を確認",
         "startNew": "新しい実行を開始"
       },
       "timeline": {
@@ -38364,7 +38434,7 @@
     "toolsets": {
       "add": "新しいツールセット",
       "clash": "名前の衝突",
-      "clashTip": "Both reach @:{'brand.autobot'} as {agent}; one hides the other.",
+      "clashTip": "toolset name collisions, rename toolset. @:{'brand.autobot'} memory can't be updated from agent until resolved",
       "columns": {
         "actions": "操作",
         "kind": "種類",
@@ -38395,6 +38465,7 @@
         "maskValue": "*** は保持済みシークレットの送信時の表記です。実際の値を入力してください。",
         "mcpSection": "MCP サーバー",
         "nameClash": "Another toolset already reaches @:{'brand.autobot'} as {agent}",
+        "renameWarning": "Renaming moves this toolset's @:{'brand.autobot'} memory to the new name. Memories might need to be updated, since any references to the old name might be broken.",
         "newTitle": "新規ツールセット",
         "reenterDestination": "URL を変更して保存する前に、すべてのシークレットを再入力してください。",
         "reenterRefused": "サーバーがこの変更のために保存済みのシークレットを破棄しました。すべてのシークレットを再入力してから保存してください。",
@@ -38402,7 +38473,8 @@
         "retypeNotice": "このサーバーバージョンでは、保存時にすべてのシークレットを再入力する必要があります。",
         "saveFailed": "ツールセットを保存できませんでした。",
         "skillTemplate": "## 使用する場面\n\n## 手順\n\n## 例\n",
-        "updated": "ツールセットを更新しました"
+        "updated": "ツールセットを更新しました",
+        "viewTitle": "ツールセットを表示"
       },
       "healthUnsupported": "ステータス、最終使用日時、ツールセットごとの有効化には、より新しいサーバーバージョンが必要です。",
       "kinds": {
@@ -38552,8 +38624,6 @@
         "fixedOff": "{agent}: {reason}",
         "ask": "質問",
         "inputName": "{product} に質問",
-        "recentThreads": "最近のチャット",
-        "recentChatName": "{title}、{detail}",
         "askEmpty": "質問を入力するか、画像を添付して質問してください",
         "askInWindow": "フローティングウィンドウで質問"
       },
@@ -38619,7 +38689,6 @@
           "2": "報告を停止したメトリクスはどれですか？",
           "1Generic": "p95 レイテンシの PromQL を書いてください"
         },
-        "recent": "\"{title}\" を続ける",
         "regex": {
           "1": "メールアドレスをマスクするパターンを書いてください",
           "2": "このパターンを最近の `{stream}` の行に対してテストする",
@@ -38824,14 +38893,14 @@
   "aiMemory": {
     "searchMemories": "メモリを検索",
     "searchPending": "変更を検索",
-    "header": "AI メモリ",
+    "header": "@:{'brand.autobot'} メモリ",
     "subtitle": "@:{'brand.autobot'} がすべてのチャットとインシデント分析で読み取るノート",
     "notes": "ノート",
     "historyTitle": "履歴 · {name}",
     "pendingTitle": "保留中の変更",
     "orgMemory": "組織メモリ",
     "yourNotes": "あなたのメモ",
-    "openPage": "AI メモリを開く",
+    "openPage": "@:{'brand.autobot'} メモリを開く",
     "rev": "リビジョン {rev}",
     "savedAt": "保存済み",
     "orgDescription": "この組織の全員が共有します。AI はすべてのチャットでこれを読みます。",
@@ -38894,7 +38963,7 @@
     "noPendingHint": "AI が提案した変更は、レビュー用にここに表示されます。",
     "noHistory": "履歴はまだありません",
     "noHistoryHint": "このメモリに対する保存済みの変更と提案された変更がここに表示されます。",
-    "loadFailed": "AI メモリを読み込めませんでした",
+    "loadFailed": "@:{'brand.autobot'} メモリを読み込めませんでした",
     "changeAdd": "{section} に追加: {text}",
     "changeReplace": "\"{old}\" を \"{new}\" に置き換え",
     "changeRemove": "\"{old}\" を削除",

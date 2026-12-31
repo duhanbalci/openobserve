@@ -26,7 +26,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
     v-else-if="formMode"
     :key="`${formMode}:${editId}`"
     :mode="formMode"
-    :edit-id="formMode === 'edit' ? editId : undefined"
+    :edit-id="formMode === 'add' ? undefined : editId"
     :existing="rows"
     :merge-secrets="capabilities.data.value?.toolset_secret_merge === true"
     @done="closeForm"
@@ -126,7 +126,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
           <span class="flex min-w-0 items-center gap-1">
             <ONameLinkCell
               class="min-w-0 truncate"
-              :to="canEditRow(row.id) ? () => openForm('edit', row.id) : undefined"
+              :to="() => openForm(canEditRow(row.id) ? 'edit' : 'view', row.id)"
               :data-test="`ai-toolset-${row.name}-name`"
               >{{ raw(row.name) }}</ONameLinkCell
             >
@@ -135,12 +135,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
               :saved-at="toolsetDrafts.savedAt(row.id)"
               :data-test="`ai-toolsets-${row.name}-draft-dot`"
             />
-            <AssistantToolsetStatus
-              v-if="!health"
-              :row="row"
-              :clash="clashes.has(row.agentName)"
-              tags-only
-            />
+            <AssistantToolsetStatus v-if="!health" :row="row" :clash="row.renameNeeded" tags-only />
             <template v-for="note in notesOf(row)" :key="note.kind">
               <span
                 class="inline-flex shrink-0"
@@ -173,7 +168,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
             :result="
               typeof tests[row.id] === 'object' ? (tests[row.id] as ToolsetTestOutcome) : undefined
             "
-            :clash="clashes.has(row.agentName)"
+            :clash="row.renameNeeded"
           />
         </template>
         <template #cell-last_used="{ row }">
@@ -229,9 +224,11 @@ import { popToolsetForm, pushToolsetForm } from "./toolsetFormHistory";
 import OTooltip from "@/lib/overlay/Tooltip/OTooltip.vue";
 import aiToolsetsService from "@/services/ai_toolsets";
 import { useShortcuts } from "@/lib/vue-shortcut-manager";
-import { aiToolsetPresetsQuery, aiToolsetsQuery } from "@/services/ai_toolsets.queries";
-import { aiToolsetKeys } from "@/services/ai_toolsets.querykeys";
-import { NORMAL_STALE_TIME } from "@/composables/query/cachePolicy";
+import {
+  aiToolsetPresetsQuery,
+  aiToolsetsQuery,
+  permittedToolsetIdsQuery,
+} from "@/services/ai_toolsets.queries";
 import { capabilitiesQuery } from "@/services/assistant.queries";
 import {
   setToolsetEnabledMutation,
@@ -247,7 +244,6 @@ import AssistantToolsetForm from "./AssistantToolsetForm.vue";
 import AssistantToolsetStatus, { type ToolsetTestOutcome } from "./AssistantToolsetStatus.vue";
 import {
   KIND_LABEL_KEYS,
-  clashingNames,
   hasToolsetHealth,
   matchesToolset,
   parseToolsetRows,
@@ -315,30 +311,23 @@ const view = reactive(useListViewState("ai-toolsets", { filterQuery: "", pageSiz
 const state = computed(() => readStateOf(list));
 const rows = computed(() => parseToolsetRows(list.data.value?.toolsets));
 const health = computed(() => hasToolsetHealth(rows.value));
-const clashes = computed(() => clashingNames(rows.value));
 // The server enforces the Toolsets permission; a refused write turns the page read-only.
 const writeForbidden = ref(false);
 const canEdit = computed(() => !writeForbidden.value && state.value !== "forbidden");
-// Creating needs Update on every toolset of the org; a grant on one toolset only edits that one.
 const canCreate = computed(() => canEdit.value && list.data.value?.canCreate !== false);
-// Without the org-wide grant, the server lists the toolsets this caller may update.
-const editable = useQuery(
-  computed(() => ({
-    queryKey: [...aiToolsetKeys.all(page.org.value), "editable"],
-    queryFn: async (): Promise<Set<string>> => {
-      const params = { limit: 100000, permission: "update" as const };
-      const data = (await aiToolsetsService.list(page.org.value, params)).data;
-      return new Set((data?.toolsets ?? []).map((row: { id: string }) => row.id));
-    },
-    enabled: !!page.org.value && !toolsetsLocked.value && list.data.value?.canCreate === false,
-    staleTime: NORMAL_STALE_TIME,
-  })),
-);
-const editableUnknown = computed(
-  () => list.data.value?.canCreate === false && editable.isPending.value,
-);
-const canEditRow = (id: string) =>
-  canEdit.value && (list.data.value?.canCreate !== false || !!editable.data.value?.has(id));
+// Creating is a separate grant, so the server lists which toolsets this caller may update and delete.
+const permittedIds = (permission: "update" | "delete") =>
+  useQuery(
+    computed(() => ({
+      ...permittedToolsetIdsQuery(page.org.value, permission),
+      enabled: !!page.org.value && !toolsetsLocked.value,
+    })),
+  );
+const updatable = permittedIds("update");
+const deletable = permittedIds("delete");
+const editableUnknown = computed(() => updatable.isPending.value && !toolsetsLocked.value);
+const canEditRow = (id: string) => canEdit.value && !!updatable.data.value?.has(id);
+const canDeleteRow = (id: string) => canEdit.value && !!deletable.data.value?.has(id);
 // A switched row shows its new state while the request runs.
 const visibleRows = computed(() =>
   rows.value
@@ -346,10 +335,11 @@ const visibleRows = computed(() =>
     .map((row) => (overrides.has(row.id) ? { ...row, enabled: overrides.get(row.id) } : row)),
 );
 
-const FORM_ACTIONS = new Set(["add", "edit"]);
+const FORM_ACTIONS = new Set(["add", "edit", "view"]);
 const formMode = computed(() => {
   const action = router.currentRoute.value.query.action;
   if (action === "add") return canCreate.value ? action : null;
+  if (action === "view") return editId.value ? action : null;
   return action === "edit" && canEditRow(editId.value) ? action : null;
 });
 const editId = computed(() => String(router.currentRoute.value.query.id ?? ""));
@@ -409,7 +399,7 @@ const rowActions = computed<OTableRowAction<ToolsetRow>[]>(() => [
     id: "delete",
     label: t("common.delete"),
     icon: "delete",
-    visible: (row) => canEditRow(row.id),
+    visible: (row) => canDeleteRow(row.id),
     onSelect: (row) => void remove(row),
     dataTest: (row) => `ai-toolset-${row.name}-delete`,
   },
@@ -453,8 +443,8 @@ const columns = computed<OTableColumnDef[]>(() => [
         },
       ]
     : []),
-  // Every row action needs edit rights, so a read-only user gets no Actions column.
-  ...(rows.value.some((row) => canEditRow(row.id))
+  // Every row action needs edit or delete rights, so a read-only user gets no Actions column.
+  ...(rows.value.some((row) => canEditRow(row.id) || canDeleteRow(row.id))
     ? [
         {
           id: "actions",
@@ -487,7 +477,7 @@ function refresh() {
   return list.refetch();
 }
 
-function openForm(action: "add" | "edit", id?: string) {
+function openForm(action: "add" | "edit" | "view", id?: string) {
   void pushToolsetForm(router, {
     ...router.currentRoute.value.query,
     action,

@@ -287,6 +287,34 @@ describe("Schema Component Tests", () => {
       expect(doc_time_max).toMatch(plain);
     });
 
+    it("shows the stats once the stream has them", () => {
+      expect(wrapper.vm.hasStats).toBe(true);
+      expect(wrapper.find('[data-test="schema-stats-pending"]').exists()).toBe(false);
+    });
+
+    it("shows no stats yet, not the 1970 epoch, while a new stream's stats are 0", async () => {
+      wrapper.vm.indexData.name = "test-stream";
+      wrapper.vm.indexData.stats = {
+        ...wrapper.vm.indexData.stats,
+        original_doc_time_min: 0,
+        original_doc_time_max: 0,
+        doc_time_min: "1970-01-01 00:00:00",
+        doc_time_max: "1970-01-01 00:00:00",
+        doc_num: 0,
+      };
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find('[data-test="schema-stats-pending"]').text()).toBe("No stats yet");
+      expect(wrapper.text()).not.toContain("1970");
+    });
+
+    it("claims no stats only after the stream has loaded", async () => {
+      wrapper.vm.indexData.name = "test-stream";
+      wrapper.vm.indexData.stats = {};
+      await wrapper.vm.$nextTick();
+      expect(wrapper.vm.statsLoaded).toBe(false);
+      expect(wrapper.find('[data-test="schema-stats-pending"]').exists()).toBe(false);
+    });
+
     it("should compute hasUserDefinedSchema correctly", () => {
       // Initially false
       expect(wrapper.vm.hasUserDefinedSchema).toBe(false);
@@ -2612,6 +2640,25 @@ describe("Schema Component Tests", () => {
       const action = w.find('[data-test="schema-field-message-pattern-action"]');
       expect(action.exists()).toBe(true);
       expect(action.text().trim()).toBe(label);
+    });
+
+    it("omits the SDR column on OSS", async () => {
+      (config as any).isEnterprise = "false";
+      mockGetStream.mockResolvedValue({
+        name: "test-stream",
+        stream_type: "logs",
+        stats: {},
+        schema: [{ name: "message", type: "Utf8" }],
+        settings: { full_text_search_keys: [], index_fields: [], bloom_filter_fields: [] },
+        pattern_associations: [],
+      });
+      w = mount(LogStream, {
+        props: { open: true, modelValue: { name: "test-stream", stream_type: "logs", schema: [] } },
+        global: { provide: { store }, plugins: [i18n], stubs: { ODrawer: ODrawerStub } },
+      });
+      await flushPromises();
+      expect(w.vm.columns.map((c: any) => c.id)).not.toContain("patterns");
+      expect(w.find('[data-test="schema-field-message-pattern-action"]').exists()).toBe(false);
     });
   });
 

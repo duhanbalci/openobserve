@@ -149,6 +149,15 @@ describe("useEnterpriseRoutes.ts", () => {
       expect(iamRoute.path).toBe("iam");
     });
 
+    it("redirects the IAM root to Users in the route record, keeping the query", () => {
+      const routes = useEnterpriseRoutes();
+      const iamRoute = routes.find((route: any) => route.name === "iam");
+      expect(iamRoute.redirect({ query: { org_identifier: "o1" } })).toEqual({
+        name: "users",
+        query: { org_identifier: "o1" },
+      });
+    });
+
     // Test 8: Should have iam route component
     it("should have iam route component", () => {
       const routes = useEnterpriseRoutes();
@@ -746,6 +755,20 @@ describe("useEnterpriseRoutes.ts", () => {
       });
     });
 
+    it("sends /investigate to the not-found page on an OSS build", async () => {
+      const config = await import("@/aws-exports");
+      config.default.isEnterprise = "false";
+      config.default.isCloud = "false";
+      const route = find(useEnterpriseRoutes(), "autoInvestigate");
+      expect(
+        route.redirect({ path: "/investigate", query: { org_identifier: "default" } }),
+      ).toMatchObject({
+        name: "notFound",
+        params: { catchAll: ["investigate"] },
+        query: { org_identifier: "default" },
+      });
+    });
+
     it.each(["users", "serviceAccounts", "organizations", "ingestionTokens"])(
       "leaves %s, which the rbac license does not gate, untagged",
       (name) => {
@@ -792,7 +815,11 @@ describe("useEnterpriseRoutes.ts", () => {
   describe("private locations edition gate", () => {
     const find = (routes: any[], name: string): any =>
       routes.flatMap((r) => [r, ...(r.children ?? [])]).find((r) => r.name === name);
-    const to = { query: { org_identifier: "acme" }, fullPath: "/synthetic/private-locations/1" };
+    const to = {
+      path: "/synthetic/private-locations/1",
+      query: { org_identifier: "acme" },
+      fullPath: "/synthetic/private-locations/1",
+    };
 
     afterEach(() => {
       config.isEnterprise = "false";
@@ -800,15 +827,18 @@ describe("useEnterpriseRoutes.ts", () => {
       store.state.zoConfig = {};
     });
 
-    it("sends an OSS build to the locked screen instead of rendering 'Location not found'", () => {
+    it("sends an OSS build to the not-found page instead of rendering 'Location not found'", () => {
       config.isEnterprise = "false";
       config.isCloud = "false";
       store.state.zoConfig = {};
       const next = vi.fn();
       find(useEnterpriseRoutes(), "synthetic-private-location").beforeEnter(to, {}, next);
       expect(next).toHaveBeenCalledWith({
-        name: "enterpriseFeatureLocked",
-        query: { feature: "privateLocations", org_identifier: "acme", redirect: to.fullPath },
+        name: "notFound",
+        params: { catchAll: ["synthetic", "private-locations", "1"] },
+        query: { org_identifier: "acme" },
+        hash: undefined,
+        replace: true,
       });
     });
 

@@ -45,8 +45,9 @@ use o2_enterprise::enterprise::{
 use o2_openfga::meta::route_permissions::{ResolvedRoute, resolve_permission};
 use openobserve_api_common::extractors::Headers;
 use openobserve_core::{
+    ai_chat::grants::{TOOLSET_OBJECT_TYPE, permitted_toolsets},
     auth::{AuthExtractor, UserEmail, ai_caller, is_ofga_object_visible},
-    autoresolve::approve::{APPROVE_OBJECT_TYPE, permitted_connections},
+    authz::rbac_on,
 };
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -793,6 +794,18 @@ pub(crate) async fn is_org_admin(org_id: &str, user_id: &str) -> bool {
             .is_some_and(|user| matches!(user.role, UserRole::Admin | UserRole::Root))
 }
 
+/// Whether the caller may use the Autobot toolset and shared-memory APIs at all.
+pub(crate) async fn may_manage_autobot(org_id: &str, user_id: &str) -> bool {
+    let rbac = rbac_on();
+    may_manage(rbac, !rbac && is_org_admin(org_id, user_id).await)
+}
+
+/// With RBAC on, the route's own check is the gate; without it nothing else limits who reaches
+/// toolset credentials or shared memory, so only org admins and root may.
+pub(crate) fn may_manage(rbac_on: bool, is_org_admin: bool) -> bool {
+    rbac_on || is_org_admin
+}
+
 async fn evaluate<F, Fut>(org_id: &str, allowed: F) -> Permissions
 where
     F: Fn(ResolvedRoute) -> Fut,
@@ -1013,7 +1026,7 @@ pub(crate) fn admit_test(
 /// Ids and names only: listing never decrypts a toolset's secrets. Holds only the toolsets the
 /// caller may list, as the toolsets list does.
 async fn toolset_summaries(org_id: &str, user_id: &str) -> Vec<ToolsetSummary> {
-    let permitted = match permitted_connections(org_id, user_id, "LIST").await {
+    let permitted = match permitted_toolsets(org_id, user_id, "LIST").await {
         Ok(permitted) => permitted,
         Err(e) => {
             log::warn!(
@@ -1025,10 +1038,14 @@ async fn toolset_summaries(org_id: &str, user_id: &str) -> Vec<ToolsetSummary> {
     match infra::table::org_ai_toolsets::list_names(org_id).await {
         Ok(toolsets) => toolsets
             .into_iter()
-            .filter(|(id, ..)| {
-                is_ofga_object_visible(org_id, APPROVE_OBJECT_TYPE, id, permitted.as_deref())
+            .filter(|t| {
+                is_ofga_object_visible(org_id, TOOLSET_OBJECT_TYPE, &t.id, permitted.as_deref())
             })
-            .map(|(id, name, enabled)| ToolsetSummary { id, name, enabled })
+            .map(|t| ToolsetSummary {
+                id: t.id,
+                name: t.name,
+                enabled: t.enabled,
+            })
             .collect(),
         Err(e) => {
             log::warn!("[org_id:{org_id}] capabilities could not list AI toolsets: {e}");

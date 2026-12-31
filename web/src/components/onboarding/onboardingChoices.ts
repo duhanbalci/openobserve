@@ -17,7 +17,7 @@
 // option opens. Row and segment ids are fixed English slugs: they appear in URLs
 // and must never be derived from translated text.
 
-import { getAICardRaw } from "@/components/ingestion/ai/content";
+import { loadAICardContent } from "@/components/ingestion/ai/content";
 import { aiCategories } from "@/components/ingestion/ai/data";
 import { LANGUAGES as K8S_TRACE_LANGUAGES } from "@/components/ingestion/setupCard/content/kubernetes";
 import type { SetupCardPresets } from "@/components/ingestion/setupCard/types";
@@ -303,6 +303,7 @@ export function buildChoices(
   translate: TranslateFn,
   { profiling = false }: { profiling?: boolean } = {},
 ): OnboardingChoice[] {
+  loadAICardContent().catch(() => {});
   const t = (key: string, named: Record<string, unknown> = {}) =>
     translate(key, { ...NAMES, ...named });
   // Row ids are fixed slugs; the i18n key is the camelCase of the id.
@@ -600,7 +601,10 @@ export function buildChoices(
             name: raw(i.name),
             route: i.routeName,
             firstSource: "llm",
-            logo: i.logo,
+            // Getter: the integration logos arrive with the lazily loaded card content.
+            get logo() {
+              return i.logo;
+            },
           })),
         })),
       }),
@@ -752,7 +756,6 @@ export function guideHasTitle(
   // The RUM card needs no passcode, but shows only once the org has a RUM token.
   if (guide.route === "frontendMonitoring") return org.rumToken;
   if (PAGES_WITH_TITLE.has(guide.route)) return true;
-  // An AI integration page shows its setup card only with card content and a readable passcode.
-  const ai = aiCategories.flatMap((c) => c.integrations).find((i) => i.routeName === guide.route);
-  return !!ai && !org.passcodeForbidden && !!getAICardRaw(ai.contentSlug ?? ai.slug);
+  // An AI integration page titles itself whenever its host has no title.
+  return aiCategories.some((c) => c.integrations.some((i) => i.routeName === guide.route));
 }

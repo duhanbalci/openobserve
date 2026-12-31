@@ -129,20 +129,19 @@ pub async fn get_latest_sessions(
         }
     }
 
-    let (http_span, trace_id) = if cfg.common.should_create_span() {
-        let uuid_v7_trace_id = config::ider::generate_trace_id();
-        let span = tracing::info_span!(
+    let http_span = if cfg.common.should_create_span() {
+        tracing::info_span!(
             "/api/{org_id}/{stream_name}/traces/session",
             org_id = org_id.clone(),
             stream_name = stream_name.clone(),
-            trace_id = uuid_v7_trace_id.clone()
-        );
-
-        (span, uuid_v7_trace_id)
+            trace_id = tracing::field::Empty
+        )
     } else {
-        let trace_id = get_or_create_trace_id(&headers, &Span::none());
-        (Span::none(), trace_id)
+        Span::none()
     };
+    // Adopted after the span exists so the span is parented to the caller's trace.
+    let trace_id = get_or_create_trace_id(&headers, &http_span);
+    http_span.record("trace_id", trace_id.as_str());
     let user_id = &user_email.user_id;
 
     if let Some(response) = super::check_stream_permissions(&org_id, &stream_name, user_id).await {
@@ -483,20 +482,19 @@ pub async fn get_session_details(
         }
     }
 
-    let (http_span, trace_id) = if cfg.common.should_create_span() {
-        let uuid_v7_trace_id = config::ider::generate_trace_id();
-        let span = tracing::info_span!(
+    let http_span = if cfg.common.should_create_span() {
+        tracing::info_span!(
             "/api/{org_id}/{stream_name}/traces/session/details",
             org_id = org_id.clone(),
             stream_name = stream_name.clone(),
-            trace_id = uuid_v7_trace_id.clone()
-        );
-
-        (span, uuid_v7_trace_id)
+            trace_id = tracing::field::Empty
+        )
     } else {
-        let trace_id = get_or_create_trace_id(&headers, &Span::none());
-        (Span::none(), trace_id)
+        Span::none()
     };
+    // Adopted after the span exists so the span is parented to the caller's trace.
+    let trace_id = get_or_create_trace_id(&headers, &http_span);
+    http_span.record("trace_id", trace_id.as_str());
     let user_id = &user_email.user_id;
 
     let session_id = match query.get("session_id") {
@@ -993,7 +991,7 @@ fn build_session_trace_details_sql(
         "count(*) AS span_count, \
          sum(CASE WHEN span_status = 'ERROR' THEN 1 ELSE 0 END) AS error_count, \
          max(duration) AS max_duration, \
-         count(DISTINCT {service_key_expr}) AS service_count, \
+         approx_distinct({service_key_expr}) AS service_count, \
          {root_service_name_expr} AS root_service_name, \
          {root_operation_name_expr} AS root_operation_name, \
          first_value(service_name ORDER BY {TIMESTAMP_COL_NAME} ASC) AS first_service_name, \
@@ -1762,13 +1760,14 @@ fn build_latest_sessions_sql(
     };
 
     // Grouping every trace beats a membership semi-join, as in the page query.
+    // Each inner row is one trace, so count(*) is the trace count.
     format!(
         "SELECT session_id, {session_agent_name_expr}\
          min(start_time) as start_time, \
          max(end_time) as end_time, \
          CASE WHEN max(end_time) > min(start_time) \
               THEN max(end_time) - min(start_time) ELSE 0 END as duration, \
-         count(DISTINCT trace_id) as trace_count, \
+         count(*) as trace_count, \
          {session_usage}\
          {session_unpriced_models}\
          sum(error_count) as error_count, \
@@ -2308,7 +2307,7 @@ mod tests {
         assert!(page_sql.contains("HAVING max(session_match_0) = 1"));
         assert!(page_sql.contains("ORDER BY session_last_activity DESC, session_id DESC"));
         assert!(!page_sql.contains("min(start_time) as session_start_time"));
-        assert!(sql.contains("count(DISTINCT trace_id) as trace_count"));
+        assert!(sql.contains("count(*) as trace_count"));
         assert!(sql.contains("GROUP BY session_id"));
         assert!(sql.contains("WHERE session_id IN ('session-1','session''2') GROUP BY session_id"));
         assert!(sql.contains("sum(gen_ai_usage_input_tokens) as gen_ai_usage_input_tokens"));
@@ -2554,7 +2553,7 @@ mod tests {
         }
         // The other session aggregates roll up from the traces.
         for rollup in [
-            "count(DISTINCT trace_id) as trace_count",
+            "count(*) as trace_count",
             "min(start_time) as start_time",
             "max(end_time) as end_time",
             "sum(error_count) as error_count",
@@ -2759,6 +2758,10 @@ mod tests {
         );
         assert!(
             details.ends_with("FROM \"s\" WHERE trace_id IN ('t1') GROUP BY trace_id"),
+            "{details}"
+        );
+        assert!(
+            details.contains("approx_distinct(service_name) AS service_count"),
             "{details}"
         );
         let sessions = build_latest_sessions_sql("s", &["s1".to_string()], &validated);
