@@ -49,7 +49,8 @@ describe("useOSRoutes", () => {
 
   it("homeChildRoutes has two extra routes (the AI Monitor shell + the online-evals redirect) beyond the mocked ingestion routes", () => {
     const { homeChildRoutes } = useOSRoutes();
-    expect(homeChildRoutes).toHaveLength(mockIngestionRoutes.length + 2);
+    // Fork: plus the two pages of the addons Issues feature.
+    expect(homeChildRoutes).toHaveLength(mockIngestionRoutes.length + 2 + 2);
   });
 
   it("nests aiSessionDetails in the AI Monitor shell at its old URL and keeps the online-evals redirect beside it", () => {
